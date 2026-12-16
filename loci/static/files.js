@@ -9,6 +9,66 @@ const LONG_PRESS = 450;
 const ITEMS = 'application/x-loci-items';
 const touching = event => event.pointerType === 'touch' || event.pointerType === 'pen';
 
+// Pictures are asked for a few at a time, the ones on the screen first. A phone far away would otherwise hold more
+// connections at once than Loci gives one sender, and a refused picture would stay an icon. One that fails is asked again.
+const AT_ONCE = 6, AGAIN = [800, 2500], STUCK = 30_000;
+const watched = new Set(), waiting = [], flying = new Map();  // flying: a picture that is being fetched, and how it gives its place back
+const seen = new IntersectionObserver(found => {
+  for (const {target, isIntersecting} of found) {
+    if (!isIntersecting) continue;
+    seen.unobserve(target);
+    watched.delete(target);
+    waiting.push(target);
+  }
+  fetchPictures();
+}, {rootMargin: '300px'});
+
+function fetchPictures() {
+  // The screen is drawn anew when more results come: a picture that left it gives its place back at once.
+  for (const [image, settle] of flying) if (!image.isConnected) settle();
+  for (const image of watched) if (!image.isConnected) { seen.unobserve(image); watched.delete(image); }
+  while (flying.size < AT_ONCE && waiting.length) {
+    const image = waiting.shift();
+    if (!image.isConnected) continue;
+    const settle = () => { if (flying.delete(image)) { clearTimeout(timer); fetchPictures(); } };
+    const timer = setTimeout(settle, STUCK);
+    flying.set(image, settle);
+    image.addEventListener('load', settle, {once: true});
+    image.addEventListener('error', () => {
+      settle();
+      pictureFailed(image);
+    }, {once: true});
+    image.src = image.dataset.src;
+  }
+}
+
+// A picture without a thumbnail is an answer (4xx), and becomes an icon. A busy Loci or a lost connection is not: then it
+// is asked again, a little later.
+async function pictureFailed(image) {
+  const tries = Number(image.dataset.tries || 0);
+  let again = tries < AGAIN.length;
+  if (again) {
+    try {
+      const {status} = await fetch(image.dataset.src, {credentials: 'same-origin'});
+      again = status < 400 || status >= 500;
+    } catch { again = true; }
+  }
+  if (!again) { image.dispatchEvent(new Event('gone')); return; }
+  image.dataset.tries = tries + 1;
+  setTimeout(() => {
+    if (!image.isConnected) return;
+    image.removeAttribute('src');
+    waiting.push(image);
+    fetchPictures();
+  }, AGAIN[tries]);
+}
+
+function askPicture(image, address) {
+  image.dataset.src = address;
+  watched.add(image);
+  seen.observe(image);
+}
+
 export function formatSize(bytes) {
   if (bytes === null || bytes === undefined) return '—';
   if (bytes < 1024) return `${bytes} B`;
@@ -305,11 +365,10 @@ export class FileView {
     if (entry.preview !== 'image' || entry.trash || entry.traceless) return symbol();  // of a traceless place no picture is made or kept
     const image = element('img');
     image.alt = '';
-    image.loading = 'lazy';
     image.decoding = 'async';
     image.draggable = false;
-    image.addEventListener('error', () => image.replaceWith(symbol()), {once: true});
-    image.src = this.options.thumbnails ? api.thumbnailUrl(entry) : api.previewUrl(entry);
+    image.addEventListener('gone', () => image.replaceWith(symbol()), {once: true});
+    askPicture(image, this.options.thumbnails ? api.thumbnailUrl(entry) : api.previewUrl(entry));
     return image;
   }
 

@@ -298,7 +298,7 @@ class MeaningTests(unittest.TestCase):
         self.on()
         sent = json.dumps(self.model.asked)
         self.assertIn("puppy", sent)
-        self.assertNotIn("invoice", sent)
+        self.assertNotIn("twenty euro", sent)  # its text; "invoice" itself is also one of the everyday questions
 
     def test_code_is_found_by_words_and_saved_pages_come_last(self):
         (self.root / "app.js").write_text("// puppy wags")
@@ -377,6 +377,22 @@ class MeaningTests(unittest.TestCase):
         meaning = self.installation.application.meaning
         wait_until_done(meaning)
         self.assertEqual((meaning.active["id"], [kind for kind, _ in self.model.asked if kind != "question"]), ("fake", []))
+
+    def test_the_index_is_in_memory_before_the_first_question(self):
+        self.assertIsNone(self.meaning.matrix)  # off: nothing is read and nothing is asked
+        self.on()
+        from loci.app import Application
+        self.installation.application.close()
+        self.installation.application = Application(load_config(self.installation.config_path))
+        meaning = self.installation.application.meaning
+        wait_until_done(meaning)
+        self.assertFalse(meaning.cold)
+        self.assertGreater(len(meaning.ids), 0)
+        meaning.forget_numbers()  # a folder was closed: what was kept goes, and comes back without anyone asking
+        deadline = time.monotonic() + 10
+        while meaning.cold or meaning.ids is None:
+            self.assertLess(time.monotonic(), deadline)
+            time.sleep(.02)
 
 
 class PieceTests(unittest.TestCase):

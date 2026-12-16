@@ -109,6 +109,7 @@ class Meaning:
         self.pictured = None  # which pieces are a photo
         self.ordinary = None  # for every piece, how well questions about anything at all fit it: middle and spread
         self.anchors = None
+        self.cold = True  # the index is not in memory yet
         self.closed: tuple[float, dict[int, list[str]]] | None = None
         self.matrix_lock = threading.Lock()
         chosen = store.system("meaning")
@@ -219,6 +220,7 @@ class Meaning:
             active, busy = self.active, False
             if active and not self.index.paused:
                 try:
+                    self._warm(active)
                     busy = self._round(active)
                     self.state = "building" if busy else "ready"
                 except Unavailable:
@@ -230,6 +232,17 @@ class Meaning:
                     logging.error("Reading for meaning failed (%s)", type(error).__name__)
             if not busy:
                 self.wake.wait(timeout=WAIT_SECONDS)
+
+    def _warm(self, active: dict) -> None:
+        """The index in memory before anyone asks. Otherwise the first question after a start waits until all of it has been
+        read from the disk, and that is the question somebody notices."""
+        if self.cold:
+            self.cold = False
+            try:
+                self._numbers(self._anchors(self.services[active["id"]], active))
+            except BaseException:
+                self.cold = True
+                raise
 
     def _round(self, active: dict) -> bool:
         """The next files that were not read yet, the newest first and saved web pages last. False when there are none."""
@@ -353,6 +366,8 @@ class Meaning:
     def forget_numbers(self) -> None:
         with self.matrix_lock:
             self.matrix = self.ids = self.ordinary = self.pictured = None
+            self.cold = True
+        self.wake.set()
 
     def _still_open(self, row) -> bool:
         with self.index.lock:

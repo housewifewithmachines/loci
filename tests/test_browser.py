@@ -657,6 +657,38 @@ class ResultTests(BrowserCase):
         self.assertEqual(self.run_js("[...document.querySelectorAll('[data-index]')].map(node => node.dataset.key)")[:photos], keys)
 
 
+    def test_pictures_come_a_few_at_a_time_and_a_refused_one_is_asked_again(self):
+        import threading
+        from loci.errors import AppError
+        thumbnails, usual = self.installation.application.thumbnails, self.installation.application.thumbnails.get
+        lock, counts = threading.Lock(), {"now": 0, "most": 0, "asked": 0}
+
+        def slow(source, size):
+            with lock:
+                counts["asked"] += 1
+                counts["now"] += 1
+                counts["most"] = max(counts["most"], counts["now"])
+                refused = counts["asked"] <= 4  # a busy door: the first ones are refused
+            try:
+                if refused:
+                    raise AppError(503, "busy", "Busy.")
+                time.sleep(.05)
+                return usual(source, size)
+            finally:
+                with lock:
+                    counts["now"] -= 1
+
+        thumbnails.get = slow
+        self.addCleanup(setattr, thumbnails, "get", usual)
+        self.run_js("location.hash = '#/test/Albums'")
+        self.browser.wait("document.querySelectorAll('[data-index] img').length > 20")
+        shown = "[...document.querySelectorAll('[data-index]')].filter(node => node.getBoundingClientRect().top < innerHeight)"
+        self.browser.wait(f"{shown}.every(node => node.querySelector('img')?.complete && node.querySelector('img').naturalWidth > 0)", seconds=20)
+        self.assertLessEqual(counts["most"], 6)
+        self.assertGreater(counts["asked"], 4)
+        self.browser.errors[:] = [error for error in self.browser.errors if "status of 503" not in error]
+
+
 class PhoneTests(BrowserCase):
     mobile = True
 

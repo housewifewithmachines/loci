@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+**Fixed**
+- The first search after a start is as quick as the next: search by meaning puts its index in memory as soon as Loci starts, and again after a folder was closed, instead of at the first question.
+- Pictures are fetched a few at a time, those on the screen first. On a slow connection the screen no longer holds more connections than Loci allows one sender, and a picture that was refused because Loci was busy is asked for again instead of staying an icon.
+
 ## 0.2.0 — 2026-12-16
 
 Loci is now shared under the PolyForm Noncommercial License 1.0.0 (`LICENSE.md`): free to use, change and share for anything that is not commercial.
