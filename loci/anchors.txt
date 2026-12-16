@@ -1,0 +1,50 @@
+# Everyday questions about anything at all, one per line, in English and in Dutch on purpose: user-language data,
+# because people search in both languages of the interface. A line that begins with # is a comment.
+a birthday party for a child
+een kinderfeestje in de tuin
+invoice for repairs to the car
+rekening van de garage
+symptoms of a cold and what helps
+afspraak bij de tandarts
+train times to the city
+met de trein naar het werk
+recipe for soup with vegetables
+wat eten we vanavond
+instructions for the washing machine
+handleiding van de vaatwasser
+insurance policy and premium
+belastingaangifte en toeslagen
+a letter to the school
+brief aan de gemeente over parkeren
+holiday by the sea
+vakantie in een tent
+how to install a program
+wachtwoord vergeten van de computer
+error in the configuration of a server
+fout bij het starten van het programma
+football match results
+uitslag van de wedstrijd
+a cat sleeping on the couch
+een hond die in het bos loopt
+snow on the mountains
+mensen die lachen aan tafel
+a screenshot with text
+een foto van een document
+history of the Roman empire
+het verhaal van een draak
+physics of black holes
+gedicht over de herfst
+meeting notes and decisions
+notulen van de vergadering
+contract with a customer
+offerte voor een verbouwing
+buying a new house
+hypotheek en rente
+musical instruments and concerts
+muziek om bij te slapen
+plants that like shade
+wanneer moet ik de rozen snoeien
+a map of the world
+openingstijden van de winkel
+job application and resume
+sollicitatie en salaris

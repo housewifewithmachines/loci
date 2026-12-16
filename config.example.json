@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "data_dir": "/var/lib/loci",
+  "allowed_hosts": ["files.example.net"],
+  "access": "own",
+  "listen": {"host": "127.0.0.1", "port": 8340},
+  "limits": {"upload_bytes": 5368709120},
+  "roots": [
+    {
+      "id": "documents",
+      "label": "Documents",
+      "path": "/srv/files/documents",
+      "writable": true,
+      "index_content": true,
+      "exclude": ["Private"]
+    },
+    {
+      "id": "archive",
+      "label": "Archive",
+      "path": "/srv/files/archive",
+      "writable": false,
+      "index_content": false
+    }
+  ]
+}

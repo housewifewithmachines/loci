@@ -1,0 +1,7 @@
+# Build output and local state never go into the repo; signing material stays outside the tree.
+build/
+.gradle/
+local.properties
+*.keystore
+*.jks
+keystore.properties

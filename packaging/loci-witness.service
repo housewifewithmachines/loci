@@ -1,0 +1,51 @@
+# Keeps the log of what agents saw and did. Its user exists only while it runs, its program belongs to root
+# (packaging/install-witness.sh), it has no network, and it cannot see your files.
+[Unit]
+Description=Loci: the witness, keeps the log of agents
+Requires=loci-witness.socket
+After=loci-witness.socket
+
+[Service]
+Type=simple
+DynamicUser=true
+WorkingDirectory=/usr/local/lib/loci-witness
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/usr/local/lib/loci-witness
+ExecStart=/usr/bin/python3 -P -m loci.witness --folder /var/lib/loci-witness
+Restart=on-failure
+RestartSec=2
+StateDirectory=loci-witness
+StateDirectoryMode=0700
+UMask=0077
+
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+PrivateNetwork=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictAddressFamilies=AF_UNIX
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+SystemCallErrorNumber=EPERM
+InaccessiblePaths=-/srv
+MemoryMax=1G
+MemorySwapMax=0
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

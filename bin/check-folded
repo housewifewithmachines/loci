@@ -1,0 +1,7 @@
+#!/bin/sh
+# The tests for a disk that takes `private` and `Private` for the same folder, on a disk made for it in a container (Linux 6.13 or later, docker).
+set -eu
+ROOT=$(dirname "$(dirname "$(readlink -f "$0")")")
+docker image inspect loci-folded >/dev/null 2>&1 || printf 'FROM python:3.13-slim\nRUN pip install --no-cache-dir cryptography\n' | docker build -q -t loci-folded - >/dev/null
+exec docker run --rm --network none --cap-add SYS_ADMIN --security-opt apparmor=unconfined -v "$ROOT:/loci:ro" -w /loci/tests -e PYTHONPATH=/loci -e PYTHONDONTWRITEBYTECODE=1 -e LOCI_ALLOW_INSECURE=yes \
+  -e LOCI_FOLDED=/folded/d loci-folded sh -c 'mkdir /folded && mount -t tmpfs -o casefold none /folded && mkdir /folded/d && python3 -c "import fcntl,os,struct; fcntl.ioctl(os.open(\"/folded/d\",os.O_RDONLY),0x40086602,struct.pack(\"l\",0x40000000))" && exec python3 -m unittest -v test_folded'

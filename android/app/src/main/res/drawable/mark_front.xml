@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One layer of the mark, white: the app colours it after the theme last seen in Loci. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.6" android:scaleY="0.6" android:translateX="15.6" android:translateY="14.1">
+        <path android:fillColor="#FFFFFF" android:pathData="M20.5 62a7 7 0 0 1 7 -7.5h73a7 7 0 0 1 7 7.5l-2.6 28.5a9 9 0 0 1 -9 8.5H32.1a9 9 0 0 1 -9 -8.5z" />
+    </group>
+</vector>

@@ -1,0 +1,27 @@
+# Loci as a service of one person (systemd --user). It can reach what this person can reach; the configuration says which folders.
+[Unit]
+Description=Loci, your files
+Documentation=file:///usr/share/doc/loci/README.md
+ConditionPathExists=%E/loci/config.json
+# The address is held by loci.socket (once `loci open` gave it the port): a restart never leaves it free for a moment.
+Wants=loci.socket
+After=loci.socket
+
+[Service]
+ExecStart=/usr/bin/loci --config %E/loci/config.json
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET
+SystemCallArchitectures=native
+MemoryMax=4G
+MemorySwapMax=0
+TasksMax=160
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Loci
+GenericName=File manager
+GenericName[nl]=Bestanden
+Comment=Your files remember
+Comment[nl]=Je bestanden, en wat je je ervan herinnert
+Exec=loci-window
+Icon=loci
+Terminal=false
+Categories=System;FileTools;FileManager;
+Keywords=files;search;photos;documents;folders;
+Keywords[nl]=bestanden;zoeken;foto;mappen;
+StartupNotify=true
+StartupWMClass=loci-window

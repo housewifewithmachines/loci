@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en" class="waiting">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b33">
+  <meta name="description" content="Your files, in a place of your own.">
+  <title>Loci</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/static/icons/180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/shell.css">
+  <link rel="stylesheet" href="/static/browser.css">
+  <link rel="stylesheet" href="/static/editor.css">
+  <link rel="stylesheet" href="/static/photo.css">
+  <link rel="stylesheet" href="/static/account.css">
+  <link rel="stylesheet" href="/static/chat.css">
+  <link rel="stylesheet" href="/static/responsive.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#file-area">Straight to your files</a>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Navigation">
+      <div class="brand-row">
+        <button class="brand" data-action="home" aria-label="Loci, to the start">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8.5 7h11l4 4h8a4.5 4.5 0 0 1 4.5 4.5v13a4.5 4.5 0 0 1-4.5 4.5h-23A4.5 4.5 0 0 1 4 28.5v-17A4.5 4.5 0 0 1 8.5 7Z"/><path class="brand-pin" fill-rule="evenodd" d="M20 30.6c-3.9-3.7-5.8-6.2-5.8-9a5.8 5.8 0 0 1 11.6 0c0 2.8-1.9 5.3-5.8 9Zm0-7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path class="brand-heel" fill-rule="evenodd" d="M14 20.2a5.5 5.5 0 0 1 11 0c0 1.7-.7 3.1-1.8 4.4l1.6 7.2c.06.35-.4.5-.56.2l-3.2-6.2c-.7.3-1.4.4-2.1.4-2.8 0-4.9-2.6-4.9-6Zm5.5 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
+          <span>Loci</span>
+        </button>
+        <button class="icon-button sidebar-close" data-action="close-sidebar" aria-label="Close navigation" data-icon="close"></button>
+      </div>
+      <button class="new-button" data-action="new"><span data-icon="plus"></span><span>New</span><kbd>N</kbd></button>
+      <nav class="primary-nav" aria-label="Overviews">
+        <button class="nav-item" data-page="recent"><span data-icon="clock"></span><span>Recent</span></button>
+        <button class="nav-item" data-page="starred"><span data-icon="star"></span><span>Favourites</span></button>
+        <button class="nav-item" data-page="shared"><span data-icon="share"></span><span>Shared</span></button>
+      </nav>
+      <div class="nav-section-label"><span>My files</span><button class="icon-button" id="order-places" data-action="order-places" aria-label="Arrange the sidebar" title="Arrange the sidebar" aria-pressed="false" data-icon="sliders"></button></div>
+      <nav class="root-nav" id="root-nav" aria-label="Storage places"></nav>
+      <nav class="primary-nav nav-bottom" aria-label="Other">
+        <button class="nav-item" data-page="trash"><span data-icon="trash"></span><span>Trash</span><span class="nav-count" id="trash-count"></span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="local-note"><span class="status-dot"></span><span>Local. Yours.</span></div>
+        <button class="profile-button" data-action="settings" aria-label="Open settings">
+          <span class="avatar" data-icon="sliders"></span><span class="profile-copy"><strong>Settings</strong><small>Appearance and privacy</small></span>
+        </button>
+      </div>
+    </aside>
+    <button class="sidebar-scrim" data-action="close-sidebar" aria-label="Close navigation" tabindex="-1"></button>
+
+    <section class="workspace">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" data-action="open-sidebar" aria-label="Open navigation" data-icon="menu"></button>
+        <form class="search-box" id="search-form" role="search">
+          <span data-icon="search"></span>
+          <input id="global-search" type="search" placeholder="Search what you remember" autocomplete="off" enterkeyhint="search" maxlength="200" aria-label="Search by name or content">
+          <kbd>/</kbd>
+        </form>
+        <div class="topbar-actions">
+          <button class="button button-quiet upload-button" data-action="upload"><span data-icon="upload"></span><span>Upload</span></button>
+          <button class="icon-button" data-action="command" aria-label="Commands and shortcuts" title="Commands (Ctrl+K)" data-icon="command"></button>
+          <button class="icon-button" data-action="toggle-inspector" aria-label="Show details" title="Details" data-icon="panel"></button>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-content">
+        <section class="page-heading">
+          <div>
+            <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumbs"></nav>
+            <h1><span id="page-title">Files</span><button class="icon-button" id="rename-place" data-action="rename-place" aria-label="Change the name" title="Change the name" data-icon="edit" hidden></button></h1>
+            <p class="page-subtitle" id="page-subtitle">Everything in its place.</p>
+          </div>
+          <div class="heading-actions">
+            <button class="icon-button" data-action="refresh" aria-label="Refresh" title="Refresh" data-icon="refresh"></button>
+            <button class="button" id="new-folder" data-action="new-folder"><span data-icon="folder-plus"></span><span>New folder</span></button>
+            <button class="button" id="empty-trash" data-action="empty-trash" hidden><span data-icon="trash"></span><span>Empty the trash</span></button>
+          </div>
+        </section>
+
+        <div class="where-filter" id="where-filter" role="group" aria-label="Where to look" hidden></div>
+        <div class="kind-filter" id="kind-filter" role="group" aria-label="What to show" hidden></div>
+        <section class="file-toolbar" aria-label="View and order">
+          <div class="selection-summary" id="selection-summary"><span id="item-count">0 items</span></div>
+          <div class="toolbar-controls">
+            <span class="sort-box" id="sort-box"><label class="sort-control"><span class="sr-only">Sort</span><select id="sort-select"><option value="name">Name</option><option value="modified">Changed</option><option value="size">Size</option></select></label>
+            <button class="icon-button" id="sort-direction" data-action="sort-direction" aria-label="Reverse the order" data-icon="sort"></button>
+            <span class="toolbar-divider"></span></span>
+            <div class="view-switch" role="group" aria-label="View">
+              <button data-view="list" aria-label="List view" title="List (1)" data-icon="list"></button>
+              <button data-view="grid" aria-label="Grid view" title="Grid (2)" data-icon="grid"></button>
+              <button data-view="gallery" aria-label="Gallery view" title="Gallery (3)" data-icon="image"></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="file-stage" id="file-stage" aria-label="Files">
+          <div class="drop-veil" id="drop-veil" aria-hidden="true" hidden><div><span data-icon="upload"></span><strong>Just let go</strong><span>They will land in this folder</span></div></div>
+          <div class="loading-grid" id="loading-state" aria-label="Loading"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+          <div class="empty-state" id="empty-state" hidden>
+            <svg viewBox="0 0 180 130" aria-hidden="true"><path class="empty-back" d="M30 33a12 12 0 0 1 12-12h34l12 13h55a12 12 0 0 1 12 12v62a12 12 0 0 1-12 12H42a12 12 0 0 1-12-12Z"/><path class="empty-front" d="M20 51a12 12 0 0 1 12-12h116a12 12 0 0 1 12 12v57a12 12 0 0 1-12 12H32a12 12 0 0 1-12-12Z"/><path class="empty-line" d="M21 57h138"/><path class="empty-pin" d="M90 106c-9.5-9-14-15-14-21.5a14 14 0 0 1 28 0c0 6.5-4.5 12.5-14 21.5Z"/><circle class="empty-dot" cx="90" cy="84.5" r="4.6"/></svg>
+            <h2 id="empty-title">There is room here</h2>
+            <p id="empty-copy">Make a folder, or drag your first files here.</p>
+            <button class="button button-primary" id="empty-new" data-action="new"><span data-icon="plus"></span><span>Make something new</span></button>
+          </div>
+          <div id="file-area" tabindex="0" role="list" aria-label="Files and folders" hidden></div>
+          <div class="load-more" id="load-more" hidden><button class="button" data-action="load-more">Show more <span id="load-more-count"></span></button></div>
+          <div class="load-more" id="look-further" hidden><button class="button" data-action="look-further">Look further, among photos that fit less well</button></div>
+          <div class="error-state" id="error-state" hidden><span data-icon="alert"></span><h2>This did not work</h2><p id="error-copy"></p><button class="button" data-action="refresh">Try again</button></div>
+        </section>
+      </main>
+      <footer class="statusbar"><span id="status-text">Ready</span><span class="statusbar-right"><span class="status-dot"></span><span id="version-text">Local</span></span></footer>
+    </section>
+
+    <aside class="inspector" id="inspector" aria-label="Details">
+      <div class="inspector-head"><span>Details</span><button class="icon-button" data-action="close-inspector" aria-label="Close details" data-icon="close"></button></div>
+      <div id="inspector-empty" class="inspector-empty"><span data-icon="cursor"></span><p>Choose a file to see its details.</p></div>
+      <div id="inspector-content" hidden></div>
+    </aside>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button data-action="home"><span data-icon="folder"></span><span>Files</span></button>
+    <button data-page="recent"><span data-icon="clock"></span><span>Recent</span></button>
+    <button class="mobile-new" data-action="new" aria-label="New"><span data-icon="plus"></span></button>
+    <button data-page="starred"><span data-icon="star"></span><span>Favourites</span></button>
+    <button data-action="settings"><span data-icon="sliders"></span><span>Settings</span></button>
+  </nav>
+
+  <input type="file" id="file-input" multiple hidden>
+  <input type="file" id="folder-input" webkitdirectory hidden>
+  <div class="selection-bar" id="selection-bar" role="toolbar" aria-label="With the chosen files" hidden>
+    <button class="icon-button" data-action="selection-clear" aria-label="Choose nothing" data-icon="close"></button>
+    <strong id="selection-count" aria-live="polite"></strong>
+    <span class="bar-actions">
+      <button data-selection="download" title="Download"><span data-icon="download"></span><span>Download</span></button>
+      <button data-selection="favorite" title="Star"><span data-icon="star"></span><span>Star</span></button>
+      <button data-selection="copy" title="Copy"><span data-icon="copy"></span><span>Copy</span></button>
+      <button data-selection="cut" data-needs="write" title="Pick up"><span data-icon="hand"></span><span>Pick up</span></button>
+      <button data-selection="move" data-needs="write" title="Move to"><span data-icon="folder"></span><span>Move</span></button>
+      <button data-selection="trash" data-needs="write" class="danger" title="To the trash"><span data-icon="trash"></span><span>Bin</span></button>
+    </span>
+  </div>
+  <div class="hand-bar" id="hand-bar" role="region" aria-label="In your hand" hidden>
+    <span class="hand-icon" id="hand-icon"></span><span class="hand-copy"><strong id="hand-text"></strong><small id="hand-kind"></small></span>
+    <button class="button" id="hand-drop">Let go</button><button class="button button-primary" id="hand-place">Put down here</button>
+  </div>
+  <div class="upload-panel" id="upload-panel" role="status" hidden>
+    <div><strong id="upload-text"></strong><span id="upload-share"></span><button class="icon-button" id="upload-cancel" aria-label="Stop the upload" data-icon="close"></button></div>
+    <progress id="upload-progress" max="100" value="0" aria-label="Progress"></progress>
+  </div>
+  <div class="context-menu" id="context-menu" role="menu" hidden></div>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog class="modal small-modal" id="name-dialog" aria-labelledby="name-dialog-title" tabindex="-1">
+    <form method="dialog" id="name-form" novalidate><div class="modal-head"><div><span class="eyebrow" id="name-dialog-eyebrow">New</span><h2 id="name-dialog-title">Give it a name</h2></div><button class="icon-button" value="cancel" aria-label="Close" data-icon="close"></button></div>
+      <label class="field"><span id="name-label">Name</span><input id="name-input" name="name" required maxlength="255" autocomplete="off"></label>
+      <p class="field-error" id="name-error" role="alert"></p><div class="modal-actions"><button class="button" value="cancel">Cancel</button><button class="button button-primary" id="name-submit" value="default">Create</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal small-modal" id="new-dialog" aria-labelledby="new-title" tabindex="-1"><div class="modal-head"><div><span class="eyebrow">A clean page</span><h2 id="new-title">What would you like to make?</h2></div><button class="icon-button" data-close="new-dialog" aria-label="Close" data-icon="close"></button></div><div class="new-grid">
+    <button data-new-kind="folder" autofocus><span class="new-kind-icon folder-color" data-icon="folder-plus"></span><strong>Folder</strong><small>Everything neatly together</small></button>
+    <button data-action="upload" data-close="new-dialog"><span class="new-kind-icon upload-color" data-icon="upload"></span><strong>Upload</strong><small>From this device</small></button>
+    <button data-new-kind="txt"><span class="new-kind-icon text-color" data-icon="file-text"></span><strong>Text</strong><small>Quick and plain</small></button>
+    <button data-new-kind="md"><span class="new-kind-icon md-color" data-icon="markdown"></span><strong>Markdown</strong><small>Writing with style</small></button>
+    <button data-new-kind="docx"><span class="new-kind-icon doc-color" data-icon="file-text"></span><strong>Word</strong><small>A new DOCX document</small></button>
+    <button data-new-kind="odt"><span class="new-kind-icon odt-color" data-icon="file-text"></span><strong>OpenDocument</strong><small>A new ODT document</small></button>
+  </div></dialog>
+
+  <dialog class="modal" id="share-dialog" aria-labelledby="share-title" tabindex="-1"><form method="dialog" id="share-form"><div class="modal-head"><div><span class="eyebrow">Exactly as much as you want</span><h2 id="share-title">Share with a link</h2></div><button class="icon-button" value="cancel" aria-label="Close" data-icon="close"></button></div><p class="share-name" id="share-name"></p>
+    <div class="form-grid"><label class="field"><span>Valid for</span><select id="share-hours"><option value="24">24 hours</option><option value="168" selected>7 days</option><option value="720">30 days</option><option value="8760">1 year</option></select></label><label class="field"><span>Most downloads <small>(optional)</small></span><input id="share-limit" type="number" min="1" max="10000" placeholder="Unlimited"></label></div>
+    <label class="field"><span>Password <small>(optional, at least 8 characters)</small></span><input id="share-password" type="password" minlength="8" maxlength="256" autocomplete="new-password"></label><p class="form-note">Whoever has the link can fetch this file until it expires, you revoke it, or you throw the file away. If you change the file, they will see the new version. Give something sensitive a password.</p>
+    <div class="share-result" id="share-result" hidden><label class="field"><span>Your share link</span><input id="share-url" readonly></label><p class="form-note">Copy it now. Loci does not keep the link itself, so it cannot be looked up later.</p><button class="button" type="button" id="share-copy"><span data-icon="copy"></span>Copy link</button></div>
+    <div class="modal-actions"><button class="button" value="cancel">Close</button><button class="button button-primary" id="share-submit" value="default"><span data-icon="share"></span>Make a share link</button></div>
+  </form></dialog>
+
+  <dialog class="modal" id="settings-dialog" aria-labelledby="settings-title" tabindex="-1"><form method="dialog" id="settings-form"><div class="modal-head"><div><span class="eyebrow">Make it yours</span><h2 id="settings-title">Settings</h2></div><button class="icon-button" value="cancel" aria-label="Close" data-icon="close"></button></div><p class="settings-note">What you choose here is kept at once, for all your devices.</p>
+    <div class="settings-section account-section" id="account-section" hidden><div class="account-head"><span><strong id="account-name"></strong><small id="account-kind"></small></span><button class="button" type="button" id="account-logout">Log out</button></div>
+      <div class="account-actions"><button class="button button-quiet" type="button" id="account-password">Change password</button></div>
+      <details><summary>Where am I logged in?</summary><div id="account-devices"></div></details></div>
+    <div class="settings-section" id="people-section" hidden><h3>Who may come in?</h3><div class="section-actions"><button class="button" type="button" data-action="people" id="account-people"><span data-icon="users"></span><span>People and agents</span></button><button class="button" type="button" data-action="log" id="open-log"><span data-icon="book"></span><span>Log of agents</span></button></div></div>
+    <div class="settings-section"><h3>Appearance</h3><label class="setting-row"><span><strong>Language</strong></span><select id="setting-language"><option value="auto">Like this device</option><option value="en" lang="en">English</option><option value="nl" lang="nl">Nederlands</option></select></label><label class="setting-row"><span><strong>Light or dark</strong><small>Follow your device or choose yourself</small></span><select id="setting-theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label class="setting-row"><span><strong>Density</strong><small>Room between your files</small></span><select id="setting-density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label><fieldset class="setting-row accent-row"><legend><strong>Colour</strong><small id="accent-name"></small></legend><div class="swatches" id="setting-accent"><label title="House"><input type="radio" name="accent" value="saffron"><span class="swatch swatch-saffron"></span><span class="sr-only">House</span></label><label title="Coral"><input type="radio" name="accent" value="coral"><span class="swatch swatch-coral"></span><span class="sr-only">Coral</span></label><label title="Sage"><input type="radio" name="accent" value="sage"><span class="swatch swatch-sage"></span><span class="sr-only">Sage</span></label><label title="Ocean"><input type="radio" name="accent" value="blue"><span class="swatch swatch-blue"></span><span class="sr-only">Ocean</span></label><label title="Lavender"><input type="radio" name="accent" value="lavender"><span class="swatch swatch-lavender"></span><span class="sr-only">Lavender</span></label><label title="Graphite"><input type="radio" name="accent" value="graphite"><span class="swatch swatch-graphite"></span><span class="sr-only">Graphite</span></label><label title="Signature"><input type="radio" name="accent" value="signature"><span class="swatch swatch-signature"></span><span class="sr-only">Signature</span></label></div></fieldset></div>
+    <div class="settings-section" id="find-section"><h3>What does search look in?</h3><label class="setting-row"><span><strong>Photos and videos</strong><small>With the day they were taken</small></span><input type="checkbox" id="find-photos"></label><label class="setting-row"><span><strong>Pictures</strong><small>Without a day: from websites, scans, drawings</small></span><input type="checkbox" id="find-images"></label><label class="setting-row"><span><strong>Documents</strong><small>Text, Word, PDF and everything else</small></span><input type="checkbox" id="find-documents"></label><label class="setting-row"><span><strong>Chats</strong><small>Exported conversations with AI, and WhatsApp exports</small></span><input type="checkbox" id="find-chats"></label><label class="setting-row"><span><strong>Web pages and code</strong><small>Saved websites, projects and data</small></span><input type="checkbox" id="find-web"></label><label class="setting-row"><span><strong>Folders</strong></span><input type="checkbox" id="find-folders"></label></div>
+    <div class="settings-section"><h3>Working</h3><label class="setting-row"><span><strong>Standard view</strong></span><select id="setting-view"><option value="grid">Grid</option><option value="list">List</option><option value="gallery">Gallery</option></select></label><label class="setting-row"><span><strong>Hidden files</strong><small>Show names that start with a dot</small></span><input id="setting-hidden" type="checkbox" role="switch"></label><label class="setting-row"><span><strong>Save automatically</strong><small>In the editor, after two seconds of quiet</small></span><input id="setting-autosave" type="checkbox" role="switch" checked></label></div>
+    <div class="settings-section privacy-section"><h3>What reads my files?</h3><p id="privacy-summary"></p><p class="privacy-note" id="privacy-closed-note"></p><div class="section-actions" id="reading-open" hidden><button class="button" type="button" data-action="reading"><span data-icon="eye"></span><span>Choose what Loci reads</span></button></div><div id="privacy-roots"></div><h3 class="features-title">What is switched on?</h3><div id="feature-list"></div><div id="meaning-section" hidden><h3 class="features-title">Search by meaning</h3><p id="meaning-copy"></p><label class="setting-row" id="meaning-row"><span><strong>Model</strong><small id="meaning-where"></small></span><select id="meaning-model"></select></label><div class="meaning-progress" id="meaning-progress" hidden><i></i></div><div class="section-actions"><button class="button button-primary" type="button" id="meaning-on">Switch on</button><button class="button" type="button" id="meaning-off">Switch off</button></div></div><div class="privacy-actions" id="index-actions"><button class="button" type="button" id="index-rebuild">Build again</button><button class="button button-quiet" type="button" id="index-clear">Erase the index</button></div></div>
+    <div class="modal-actions"><button class="button button-quiet" type="button" data-action="shortcuts">Shortcuts</button><button class="button button-primary" value="default">Close</button></div>
+  </form></dialog>
+
+  <dialog class="modal small-modal" id="password-dialog" aria-labelledby="password-title" tabindex="-1"><form method="dialog" id="password-form"><div class="modal-head"><h2 id="password-title">Change password</h2><button class="icon-button" value="cancel" formnovalidate aria-label="Close" data-icon="close"></button></div>
+    <div class="form-stack"><label class="field"><span>Current password</span><input id="password-current" type="password" autocomplete="current-password" required></label><label class="field"><span>New password</span><input id="password-new" type="password" autocomplete="new-password" minlength="12" required><small>At least twelve characters. A whole sentence is fine.</small></label></div>
+    <p class="field-error" id="password-error" role="alert"></p><div class="modal-actions"><button class="button button-primary" id="password-submit" value="save">Change</button></div></form></dialog>
+
+  <dialog class="modal" id="people-dialog" aria-labelledby="people-title" tabindex="-1"><div class="modal-head"><div><span class="eyebrow">A place for everyone</span><h2 id="people-title">People and agents</h2></div><button class="icon-button" data-close="people-dialog" aria-label="Close" data-icon="close"></button></div>
+    <div id="people-list" class="people-list"></div><p class="form-note" id="people-note" hidden></p><div class="modal-actions"><button class="button" id="agent-new"><span data-icon="spark"></span><span>Add an agent</span></button><button class="button button-primary" id="people-new"><span data-icon="plus"></span><span>Add someone</span></button></div></dialog>
+
+  <dialog class="modal" id="person-dialog" aria-labelledby="person-title" tabindex="-1"><form method="dialog" id="person-form" novalidate><div class="modal-head"><h2 id="person-title"></h2><button class="icon-button" value="cancel" aria-label="Close" data-icon="close"></button></div>
+    <div class="invite-box" id="person-link-box" hidden><strong id="person-link-title"></strong><p id="person-link-copy-text"></p><div class="copy-field"><input id="person-link" readonly aria-label="Invitation"><button class="button button-primary" type="button" id="person-link-copy">Copy</button></div></div>
+    <label class="field"><span>Name</span><input id="person-name" maxlength="60" autocomplete="off"></label>
+    <div class="settings-section person-places"><h3 id="person-places-title"></h3><div id="person-folders"></div><button class="button" type="button" id="person-add-folder"><span data-icon="folder-plus"></span><span>Choose a folder</span></button></div>
+    <div class="settings-section"><label class="setting-row" id="person-expires-row"><span><strong>May come in until</strong><small>After that the key stops working</small></span><input type="date" id="person-expires"></label><label class="setting-row" id="person-sharing-row"><span><strong>May share links</strong><small>Also with people outside Loci</small></span><input type="checkbox" id="person-sharing"></label><label class="setting-row" id="person-admin-row"><span><strong>Administrator</strong><small>Sees everything and manages people</small></span><input type="checkbox" id="person-admin"></label><label class="setting-row" id="person-enabled-row"><span><strong>May come in</strong></span><input type="checkbox" id="person-enabled"></label></div>
+    <div class="person-manage" id="person-manage"><button class="button button-quiet" type="button" id="person-invite"></button><button class="button button-quiet person-remove" type="button" id="person-remove">Remove</button></div>
+    <p class="field-error" id="person-error" role="alert"></p><div class="modal-actions"><button class="button button-primary" id="person-submit" value="save"></button></div></form></dialog>
+
+  <dialog class="modal log-dialog" id="log-dialog" aria-labelledby="log-title" tabindex="-1"><div class="modal-head"><div><span class="eyebrow">What did they see, and what did they do?</span><h2 id="log-title">Log of agents</h2></div><button class="icon-button" data-close="log-dialog" aria-label="Close" data-icon="close"></button></div>
+    <p id="log-copy"></p>
+    <form id="log-form" class="form-stack" novalidate><label class="field"><span>Password of the log</span><input id="log-password" type="password" maxlength="256"></label><p class="field-error" id="log-error" role="alert"></p><div class="modal-actions"><button class="button button-primary" id="log-submit"></button></div></form>
+    <div id="log-open" hidden><p class="log-chain" id="log-chain"></p><form id="log-filter" class="log-filter"><select id="log-who" aria-label="Of whom"></select><input id="log-words" type="search" placeholder="Search for a file or word" aria-label="Search the log"><button class="button">Search</button></form>
+      <ol class="log-list" id="log-list"></ol><button class="button" id="log-more" hidden>Further back</button></div></dialog>
+
+  <dialog class="modal reading-dialog" id="reading-dialog" aria-labelledby="reading-title" tabindex="-1"><div class="modal-head"><div><span class="eyebrow">You decide, folder by folder</span><h2 id="reading-title"></h2></div><button class="icon-button" data-close="reading-dialog" aria-label="Close" data-icon="close"></button></div>
+    <ul class="reading-legend"><li><span data-icon="eye"></span><span><strong>Read</strong> Found by name, by text and by meaning</span></li><li><span data-icon="tag"></span><span><strong>Name only</strong> Loci knows it exists, not what is in it</span></li><li><span data-icon="eye-off"></span><span><strong>Not</strong> You only find it by going there</span></li></ul>
+    <p class="form-note">A choice holds for everything in the folder, until you choose otherwise deeper down.</p>
+    <ul class="reading-tree" id="reading-tree"></ul><div class="modal-actions"><button class="button button-quiet" id="reading-all">All my folders</button><button class="button button-primary" data-close="reading-dialog">Done</button></div></dialog>
+
+  <dialog class="modal small-modal" id="meaning-dialog" aria-labelledby="meaning-title" tabindex="-1"><form method="dialog"><div class="modal-head"><h2 id="meaning-title"></h2><button class="icon-button" value="" aria-label="Close" data-icon="close"></button></div><div id="meaning-facts" class="meaning-facts"></div><div class="choice-list" id="meaning-choices"></div></form></dialog>
+
+  <dialog class="modal small-modal" id="confirm-dialog" aria-labelledby="confirm-title" tabindex="-1"><form method="dialog"><div class="confirm-icon" data-icon="alert"></div><h2 id="confirm-title">Are you sure?</h2><p id="confirm-copy"></p><div class="modal-actions"><button class="button" value="">Cancel</button><button class="button button-danger" id="confirm-submit" value="yes">Confirm</button></div></form></dialog>
+
+  <dialog class="modal small-modal" id="conflict-dialog" aria-labelledby="conflict-title" tabindex="-1"><form method="dialog"><div class="confirm-icon calm" data-icon="copy"></div><h2 id="conflict-title"></h2><p id="conflict-copy"></p>
+    <label class="conflict-rest" id="conflict-rest"><input type="checkbox" id="conflict-all"> Do this for the rest too</label>
+    <div class="choice-list"><button class="button button-primary" value="keep">Keep both</button><button class="button" id="conflict-replace" value="replace">Replace</button><button class="button button-quiet" value="skip">Skip</button></div></form></dialog>
+
+  <dialog class="modal picker-dialog" id="picker-dialog" aria-labelledby="picker-title" tabindex="-1"><form method="dialog"><div class="modal-head"><h2 id="picker-title"></h2><button class="icon-button" value="" aria-label="Close" data-icon="close"></button></div>
+    <nav class="picker-trail" id="picker-trail" aria-label="Place"></nav><div class="picker-list" id="picker-list"></div>
+    <div class="modal-actions"><button class="button button-quiet" type="button" id="picker-new"><span data-icon="folder-plus"></span><span>New folder</span></button><button class="button button-primary" id="picker-submit" value="choose"></button></div></form></dialog>
+
+  <dialog class="modal command-modal" id="command-dialog" aria-label="Command palette" tabindex="-1"><div class="command-input"><span data-icon="command"></span><input id="command-search" placeholder="Type a command…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="command-results" aria-label="Find a command"><kbd>Esc</kbd></div><div class="command-results" id="command-results" role="listbox" aria-label="Commands"></div><div class="command-footer"><span><kbd>↑</kbd><kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span></div></dialog>
+
+  <dialog class="modal" id="versions-dialog" aria-labelledby="versions-title" tabindex="-1"><div class="modal-head"><div><span class="eyebrow">This is how it was</span><h2 id="versions-title">Versions</h2></div><button class="icon-button" data-close="versions-dialog" aria-label="Close" data-icon="close"></button></div><p id="versions-name" class="share-name"></p><div id="versions-list" class="versions-list"></div></dialog>
+
+  <dialog class="modal shortcuts-modal" id="shortcuts-dialog" aria-labelledby="shortcuts-title" tabindex="-1"><div class="modal-head"><div><span class="eyebrow">Your hands on the keyboard</span><h2 id="shortcuts-title">Shortcuts</h2></div><button class="icon-button" data-close="shortcuts-dialog" aria-label="Close" data-icon="close"></button></div><div class="shortcut-grid"><span>Open</span><kbd>Enter</kbd><span>Quick Look</span><kbd>Space</kbd><span>Rename</span><kbd>F2</kbd><span>To the trash</span><kbd>Delete</kbd><span>Choose everything</span><kbd>Ctrl A</kbd><span>Copy and paste</span><kbd>Ctrl C, then V</kbd><span>Pick up and put down</span><kbd>Ctrl X, then V</kbd><span>Undo</span><kbd>Ctrl Z</kbd><span>One folder up</span><kbd>Backspace</kbd><span>Search</span><kbd>/</kbd><span>All commands</span><kbd>Ctrl K</kbd><span>New</span><kbd>N</kbd><span>View</span><kbd>1 / 2 / 3</kbd><span>Save in the editor</span><kbd>Ctrl S</kbd><span>Close</span><kbd>Esc</kbd></div></dialog>
+
+  <dialog class="quicklook-dialog" id="quicklook-dialog" aria-labelledby="quicklook-name" tabindex="-1"><div class="quicklook-bar"><div class="quicklook-title"><strong id="quicklook-name"></strong><small id="quicklook-place"></small></div><div><button class="button" id="quicklook-edit" hidden><span data-icon="edit"></span><span>Edit</span></button><button class="button" id="quicklook-pdf" aria-label="As PDF" title="As PDF" hidden><span data-icon="pdf"></span><span>PDF</span></button><a class="icon-button" id="quicklook-download" title="Download" aria-label="Download" data-icon="download"></a><button class="icon-button" data-close="quicklook-dialog" aria-label="Close" data-icon="close"></button></div></div>
+    <div class="quicklook-stage"><button class="quicklook-step" id="quicklook-previous" aria-label="Previous" data-icon="left"></button><div class="quicklook-content" id="quicklook-content"></div><button class="quicklook-step" id="quicklook-next" aria-label="Next" data-icon="chevron"></button></div></dialog>
+
+  <dialog class="editor-dialog" id="editor-dialog" aria-labelledby="editor-title" tabindex="-1"><div class="editor-shell">
+    <header class="editor-top"><div class="editor-file"><button class="icon-button" data-action="close-editor" aria-label="Close the editor" data-icon="back"></button><div><h2 id="editor-title">Document</h2><p id="editor-path"></p></div></div><div class="editor-state"><span id="editor-save-state">Saved</span><button class="button button-quiet" data-action="editor-pdf" aria-label="As PDF" title="As PDF"><span data-icon="download"></span><span>PDF</span></button><button class="button button-quiet" data-action="editor-versions" aria-label="Versions" title="Versions"><span data-icon="history"></span><span>Versions</span></button><button class="button button-primary" data-action="save-editor"><span data-icon="save"></span><span>Save</span><kbd>Ctrl S</kbd></button></div></header>
+    <div class="editor-notice" id="editor-notice" hidden><span data-icon="lock"></span><span id="editor-notice-text"></span></div>
+    <div class="editor-toolbar" role="toolbar" aria-label="Text style"><select id="editor-block" aria-label="Paragraph style"><option value="paragraph">Text</option><option value="heading-1">Title</option><option value="heading-2">Heading 2</option><option value="heading-3">Heading 3</option><option value="quote">Quote</option><option value="code">Code block</option></select><span class="toolbar-divider"></span>
+      <button data-format="bold" aria-label="Bold" title="Bold (Ctrl+B)" data-icon="bold"></button><button data-format="italic" aria-label="Italic" title="Italic (Ctrl+I)" data-icon="italic"></button><button data-format="underline" aria-label="Underline" title="Underline (Ctrl+U)" data-icon="underline"></button><button data-format="strike" aria-label="Strikethrough" title="Strikethrough" data-icon="strike"></button><span class="toolbar-divider"></span>
+      <button data-format="unordered" aria-label="Bullet list" title="Bullet list" data-icon="list-bullet"></button><button data-format="ordered" aria-label="Numbered list" title="Numbered list" data-icon="list-ordered"></button><button data-format="link" aria-label="Link" title="Add a link" data-icon="link"></button><span class="toolbar-spacer"></span><button data-format="undo" aria-label="Undo" data-icon="undo"></button><button data-format="redo" aria-label="Redo" data-icon="redo"></button><button data-action="toggle-reading" aria-label="Reading mode" title="Reading mode" data-icon="book"></button>
+    </div>
+    <div class="editor-workspace"><article class="document-page" id="document-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Content of the document" spellcheck="true"></article></div>
+    <footer class="editor-footer"><span id="editor-word-count">0 words</span><span id="editor-format">Markdown</span></footer>
+  </div></dialog>
+  <dialog class="photo-dialog" id="photo-dialog" aria-labelledby="photo-title" tabindex="-1"><div class="photo-shell">
+    <header class="photo-top"><div><button class="icon-button" data-close="photo-dialog" aria-label="Close the photo editor" data-icon="back"></button><div><h2 id="photo-title">Edit photo</h2><p id="photo-name"></p></div></div><button class="button button-primary" id="photo-save"><span data-icon="save"></span><span>Save as new</span></button></header>
+    <div class="photo-toolbar" role="toolbar" aria-label="Photo editing"><button data-photo-action="left"><span data-icon="rotate-left"></span><span>Turn left</span></button><button data-photo-action="right"><span data-icon="rotate-right"></span><span>Turn right</span></button><button data-photo-action="crop" id="photo-crop-toggle"><span data-icon="crop"></span><span>Crop</span></button><label>Proportions<select id="photo-aspect"><option value="free">Free</option><option value="1">1 : 1</option><option value="1.333333">4 : 3</option><option value="1.777778">16 : 9</option><option value="0.75">3 : 4</option><option value="0.5625">9 : 16</option></select></label><label>Format<select id="photo-format"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></label><label class="quality-label">Quality <input id="photo-quality" type="range" min="0.5" max="1" step="0.01" value="0.92"><span id="photo-quality-value">92%</span></label><button data-photo-action="reset"><span data-icon="refresh"></span><span>Reset</span></button></div>
+    <div class="photo-workspace" id="photo-workspace"><div class="photo-stage" id="photo-stage"><canvas id="photo-canvas"></canvas><div class="crop-box" id="crop-box" hidden><i data-corner="nw"></i><i data-corner="ne"></i><i data-corner="sw"></i><i data-corner="se"></i></div></div><p id="photo-loading">The photo is loading…</p></div>
+    <footer class="photo-footer"><span data-icon="lock"></span><span>The original stays untouched. Your edit becomes a new file.</span><span id="photo-dimensions"></span></footer>
+  </div></dialog>
+  <dialog class="door" id="door-dialog" aria-labelledby="door-title" tabindex="-1"><form id="door-form" novalidate><div class="door-brand"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M8.5 7h11l4 4h8a4.5 4.5 0 0 1 4.5 4.5v13a4.5 4.5 0 0 1-4.5 4.5h-23A4.5 4.5 0 0 1 4 28.5v-17A4.5 4.5 0 0 1 8.5 7Z"/><path class="brand-pin" fill-rule="evenodd" d="M20 30.6c-3.9-3.7-5.8-6.2-5.8-9a5.8 5.8 0 0 1 11.6 0c0 2.8-1.9 5.3-5.8 9Zm0-7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path class="brand-heel" fill-rule="evenodd" d="M14 20.2a5.5 5.5 0 0 1 11 0c0 1.7-.7 3.1-1.8 4.4l1.6 7.2c.06.35-.4.5-.56.2l-3.2-6.2c-.7.3-1.4.4-2.1.4-2.8 0-4.9-2.6-4.9-6Zm5.5 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg><span>Loci</span></div>
+    <h2 id="door-title"></h2><p id="door-copy"></p>
+    <div class="form-stack"><label class="field"><span>Name</span><input id="door-name" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60"></label><label class="field"><span>Password</span><input id="door-password" name="password" type="password" maxlength="256"><small id="door-hint" hidden>At least twelve characters.</small></label>
+      <label class="door-show"><input type="checkbox" id="door-show"> Show what I type</label></div>
+    <p class="field-error" id="door-error" role="alert"></p><button class="button button-primary" id="door-submit"></button></form></dialog>
+</body>
+</html>

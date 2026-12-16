@@ -1,0 +1,20 @@
+#!/bin/sh
+# One command for "is this good enough to install": style, the whole suite on made-up files, and a real browser.
+# Nothing is skipped quietly: a missing linter, browser or image library makes the check fail.
+set -eu
+ROOT=$(dirname "$(dirname "$(readlink -f "$0")")")
+cd "$ROOT"
+for tool in ruff node systemd-run xvfb-run dbus-run-session openssl; do
+  command -v "$tool" >/dev/null 2>&1 || { printf 'check: %s is required\n' "$tool" >&2; exit 1; }
+done
+
+ruff check loci tests
+ruff check --stdin-filename loci-window.py < desktop/loci-window
+for module in loci/static/*.js; do
+  case "$module" in */sw.js) node --check "$module" ;; *) node --check --input-type=module < "$module" ;; esac
+done
+
+export PYTHONPATH="$ROOT" PYTHONDONTWRITEBYTECODE=1 LOCI_ALLOW_INSECURE=yes
+unset LOCI_CONFIG
+exec systemd-run --user --scope --quiet -p MemoryMax=8G -p MemorySwapMax=0 -- \
+  python3 -W error::ResourceWarning -m unittest discover -s tests -t tests "$@"
