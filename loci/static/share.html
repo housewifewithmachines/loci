@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" class="waiting">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#173b33">
+  <title>Shared file · Loci</title><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/static/tokens.css"><link rel="stylesheet" href="/static/share.css"><script type="module" src="/static/share.js"></script>
+</head>
+<body>
+  <main class="share-page">
+    <header class="share-brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8.5 7h11l4 4h8a4.5 4.5 0 0 1 4.5 4.5v13a4.5 4.5 0 0 1-4.5 4.5h-23A4.5 4.5 0 0 1 4 28.5v-17A4.5 4.5 0 0 1 8.5 7Z"/><path class="brand-pin" fill-rule="evenodd" d="M20 30.6c-3.9-3.7-5.8-6.2-5.8-9a5.8 5.8 0 0 1 11.6 0c0 2.8-1.9 5.3-5.8 9Zm0-7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg><span>Loci</span></header>
+    <section class="share-card" aria-live="polite">
+      <div class="share-file-icon" id="share-loading"><span></span></div>
+      <div id="share-content" hidden><div class="share-file-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6ZM14 3v5h4M9 12h6M9 16h6"/></svg></div><span class="eyebrow">Shared with you</span><h1 id="shared-name">File</h1><p id="shared-meta"></p><a class="button button-primary download-link" id="shared-download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-4-4 4 4 4-4M4 15v5h16v-5"/></svg><span>Download the file</span></a><p class="share-expiry" id="shared-expiry"></p></div>
+      <form id="share-password" hidden novalidate><div class="share-file-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><span class="eyebrow">Shared with you</span><h1>This file has a password</h1><p>You get it from the one who sent you the link.</p><label class="field"><span class="sr-only">Password</span><input type="password" autocomplete="off" maxlength="256" aria-label="Password"></label><p class="field-error" role="alert"></p><button class="button button-primary download-link"><span>Open</span></button></form>
+      <div id="share-error" hidden><span class="eyebrow">This door is closed</span><h1>The link no longer works</h1><p id="shared-error-copy">Ask the sender for a new link.</p></div>
+    </section>
+    <footer><span class="status-dot"></span>Straight from the owner. There is no cloud in between.</footer>
+  </main>
+</body>
+</html>

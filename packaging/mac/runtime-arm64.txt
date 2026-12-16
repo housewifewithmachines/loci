@@ -1,0 +1,8 @@
+# What goes into Loci for a Mac besides Loci, with its SHA-256.
+fc033ff8bcac2d58601590d86883d681631f3482132c143672e7fc3179954c47 https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.14.11%2B20261211-aarch64-apple-darwin-install_only_stripped.tar.gz
+661c298b4821edebead0c91edd2b00374d67ad7c5a1f7a91d4442633b79d6a72 https://files.pythonhosted.org/packages/b3/a9/9db617d05d7367c1ad0ab00b3aa6e6f9281edd689b4ee9ea0e5a84e89c97/cffi-2.1.1-cp314-cp314-macosx_11_0_arm64.whl
+bd30acaa76c9f3a0037cb2a9250558bf207b98b9fc97dc1322654986f8a789c2 https://files.pythonhosted.org/packages/49/7f/8e4e67c45d820ac683a7c99e0542f2f2a30cc7431f1233bda41669edbd29/cryptography-51.0.1-cp311-abi3-macosx_11_0_arm64.whl
+7ca51125c76817de53473dae31ddc17213776472761bea9cca68a1a0037a4827 https://files.pythonhosted.org/packages/18/46/5d1c70b54257a56b3137d6fcc90c6db306f6177c02951eac7ebb42e7e1c7/numpy-2.5.5-cp314-cp314-macosx_11_0_arm64.whl
+d9b0a2bee3f3e03e9f29057aedb807dbf1e1d96ee1b9d0f422d9db6c8583271d https://files.pythonhosted.org/packages/b5/f4/0bf6f1ac9ba7ee2ffe9914aeb410a1035a0c1a3c42f122388d7fc950bc4b/pillow-13.0.0-cp314-cp314-macosx_11_0_arm64.whl
+a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl
+e71fe832e94421ac3c28d6a6ed4a9e61f22417089652d339f391c4ffc2a44c35 https://files.pythonhosted.org/packages/e7/bb/bf88a781a53c905022b25b2d1fb742c908f86b8076403471f626cc41a508/pypdfium2-5.15.2-py3-none-macosx_13_0_arm64.whl

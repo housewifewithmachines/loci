@@ -1,0 +1,5 @@
+# Where one installation lives; read by install.sh.
+APP_DIR=/opt/loci
+SERVICE=loci.service
+HEALTH_URL=http://127.0.0.1:8340/health
+HEALTH_HOST=files.example.net

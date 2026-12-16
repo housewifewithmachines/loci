@@ -1,0 +1,47 @@
+/* Conversations from an export, and tables where a page is only read. */
+.chat, .chat-list { align-self: flex-start; margin: 0 auto; max-width: 800px; padding: 40px 32px 90px; width: 100%; }
+.chat > .button-quiet { margin: -18px 0 10px -12px; }
+.chat > header, .chat-list > header { margin-bottom: 26px; }
+.chat h2, .chat-list h2 { font-family: var(--serif); font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin: 0 0 6px; overflow-wrap: anywhere; }
+.chat > header p, .chat-list > header p { color: var(--muted); margin: 0; }
+.chat-list > input { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; min-height: 48px; padding: 0 16px; width: 100%; }
+.chat-list h3 { color: var(--muted); font: 600 19px var(--serif); margin: 28px 0 6px 14px; }
+.chat-row { background: transparent; border-radius: 13px; display: flex; gap: 16px; justify-content: space-between; min-height: 48px; padding: 11px 14px; text-align: left; width: 100%; }
+.chat-row:hover { background: var(--surface-soft); }
+.chat-row strong { font-weight: 550; min-width: 0; overflow-wrap: anywhere; }
+.chat-row small { color: var(--muted); flex: 0 0 auto; }
+.chat-day { color: var(--muted); font: italic 15px var(--serif); margin: 38px 0 20px; text-align: center; }
+.chat-message { margin: 0 0 26px; }
+.chat-message > header { color: var(--muted); display: flex; font-size: 12px; font-weight: 650; gap: 9px; margin-bottom: 6px; }
+.chat-message time { font-weight: 400; }
+.chat-message.person { margin-left: auto; max-width: 82%; width: fit-content; }
+.chat-message.person > header { justify-content: flex-end; }
+.chat-message .chat-body { background: var(--surface); border-radius: 20px 20px 20px 5px; box-shadow: var(--shadow-sm); padding: 15px 20px; width: fit-content; max-width: 100%; }
+.chat-message.person .chat-body { background: var(--accent-soft); border-radius: 20px 20px 5px 20px; margin-left: auto; padding: 13px 18px; }
+.chat-message.assistant { max-width: 92%; }
+.chat-message.goes-on { margin-top: -18px; }
+.chat-message > header span { font-weight: 400; }
+.chat-body.chat-document { border: 1px solid var(--line-strong); width: 100%; }
+.chat-body { font-size: 15.5px; line-height: 1.65; overflow-wrap: anywhere; }
+.chat-body > :first-child { margin-top: 0; }
+.chat-body > :last-child { margin-bottom: 0; }
+.chat-body h1, .chat-body h2, .chat-body h3 { font-family: var(--serif); font-size: 20px; margin: 22px 0 8px; }
+.chat-body p { margin: 0 0 12px; white-space: pre-wrap; }
+.chat-body blockquote { border-left: 3px solid var(--accent); color: var(--muted); margin: 0 0 12px; padding: 2px 0 2px 16px; }
+.chat-body pre { background: var(--canvas); border: 1px solid var(--line); border-radius: 13px; font: 13px/1.6 var(--mono); overflow: auto; padding: 14px 16px; }
+.chat-body code { font: .88em var(--mono); }
+.chat-message img { border-radius: 16px; display: block; margin-top: 10px; max-height: 70vh; max-width: 100%; }
+.chat-thoughts { color: var(--muted); margin-bottom: 10px; }
+.chat-thoughts summary { cursor: pointer; min-height: 30px; }
+.chat-thoughts p { border-left: 2px solid var(--line-strong); margin: 4px 0 14px; max-height: 320px; overflow: auto; padding-left: 14px; white-space: pre-wrap; }
+.chat-body .chat-name { border-bottom: 1px solid var(--line); color: var(--ink); font: 600 18px var(--serif); margin: 0 0 12px; padding-bottom: 8px; }
+.chat-message.person .chat-chips { justify-content: flex-end; }
+.chat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.chat-chip { background: var(--surface-soft); border-radius: 8px; color: var(--muted); display: inline-block; font-size: 12.5px; margin: 0; overflow-wrap: anywhere; padding: 4px 10px; }
+.chat-more { display: flex; margin: 10px auto; }
+.read-table { margin: 0 0 16px; overflow-x: auto; }
+.read-table table { border-collapse: collapse; font-size: 14px; min-width: 60%; }
+.read-table th { border-bottom: 2px solid var(--accent); text-align: left; }
+.read-table th, .read-table td { padding: 8px 18px 8px 0; vertical-align: top; white-space: pre-line; }
+.read-table td { border-bottom: 1px solid var(--line); }
+@media (max-width: 720px) { .chat, .chat-list { padding: 26px 18px 70px; } .chat-message.person, .chat-message.assistant { max-width: 94%; } .quicklook-bar .button { padding: 0; width: var(--tap); } .quicklook-bar .button span + span { display: none; } .chat-row { display: grid; gap: 2px; } }

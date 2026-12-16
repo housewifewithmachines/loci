@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Loci</string>
+    <color name="room">#173B33</color>
+    <color name="background">#F3F4EF</color>
+    <color name="words">#1D2B22</color>
+    <color name="quiet">#5C6B62</color>
+    <color name="gold">#EEBB62</color>
+    <!-- DayNight: Loci itself follows the phone as well. -->
+    <style name="Loci" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:colorAccent">@color/gold</item>
+        <item name="android:windowSplashScreenBackground">@color/room</item>
+    </style>
+    <string name="where">Where does your Loci live?</string>
+    <string name="where_more">The address you also use in the browser.</string>
+    <string name="open">Open</string>
+    <string name="no_address">This is not a web address. It starts with https://</string>
+    <string name="opening">Opening Loci…</string>
+    <string name="away">Loci does not answer</string>
+    <string name="away_more">Your files are safe. Is this phone online, and is the VPN on if you need one to get home?</string>
+    <string name="unsafe">The connection is not safe</string>
+    <string name="unsafe_more">The certificate of this address is not right, so nothing was loaded.</string>
+    <string name="again">Try again</string>
+    <string name="other">Another address</string>
+    <string name="saving">Goes to Downloads: %1$s</string>
+</resources>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" class="waiting">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#173b33">
+  <title>Welcome · Loci</title><link rel="icon" type="image/png" href="/static/icons/192.png">
+  <link rel="stylesheet" href="/static/tokens.css"><link rel="stylesheet" href="/static/setup.css"><script type="module" src="/static/setup.js"></script>
+</head>
+<body>
+  <main class="setup">
+    <header><img src="/static/icons/192.png" alt="" width="52" height="52"><span>Loci</span><ol id="steps" aria-hidden="true"><li></li><li></li><li></li><li></li></ol></header>
+    <section data-step="0"><h1 tabindex="-1">Your files remember</h1><p>Loci shows your own folders, and finds things by what you still know of them. Your files stay where they are. There is no account and no cloud, and nothing leaves this computer.</p><p>Three short questions, and it is ready.</p></section>
+    <section data-step="1" hidden><h1 tabindex="-1">Which folders?</h1><p>Loci sees only what you choose here.</p><ul id="folders" class="rows"></ul><button class="button button-quiet" type="button" id="more"><span>Another folder…</span></button>
+      <div id="walk" hidden><div class="walk-head"><button class="button button-quiet" type="button" id="walk-up">Up</button><strong id="walk-place"></strong><button class="button" type="button" id="walk-choose">Choose this folder</button></div><ul id="walk-list"></ul></div></section>
+    <section data-step="2" hidden><h1 tabindex="-1">What may Loci do there?</h1><fieldset class="choices"><legend>In the folders</legend>
+      <label><input type="radio" name="writable" value="yes" checked><span><strong>Look and change</strong><small>Move, rename, write and throw away. What you throw away goes to a trash first.</small></span></label>
+      <label><input type="radio" name="writable" value="no"><span><strong>Only look</strong><small>Loci cannot change anything there.</small></span></label></fieldset>
+      <fieldset class="choices"><legend>For searching</legend>
+      <label><input type="radio" name="read" value="yes" checked><span><strong>Names and what is inside</strong><small>Finds a letter by a word in it. What it remembers stays on this computer.</small></span></label>
+      <label><input type="radio" name="read" value="no"><span><strong>Only names</strong><small>Loci knows that a file is there, and not what it says.</small></span></label></fieldset></section>
+    <section data-step="3" hidden><h1 tabindex="-1">Is this right?</h1><ul id="summary" class="rows"></ul><p>Loci starts together with your computer. Next you choose a name and a password.</p></section>
+    <section data-step="4" hidden><h1 tabindex="-1">One moment…</h1><p>Loci starts, and then you go there by yourself.</p><div class="busy"></div></section>
+    <p class="field-error" id="problem" role="alert"></p>
+    <footer><button class="button button-quiet" type="button" id="back" hidden>Back</button><button class="button button-primary" type="button" id="next">Begin</button></footer>
+  </main>
+</body>
+</html>

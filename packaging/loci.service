@@ -1,0 +1,53 @@
+# An example for systemd. Copy it to /etc/systemd/system, and name your storage roots twice: in the configuration, and
+# in ReadWritePaths here. Then even a mistake in Loci cannot write anywhere else.
+[Unit]
+Description=Loci file manager
+After=network.target
+
+[Service]
+Type=simple
+User=loci
+Group=loci
+WorkingDirectory=/opt/loci/current
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/opt/loci/current LOCI_CONFIG=/etc/loci/config.json
+ExecStart=/usr/bin/python3 -P -m loci
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+StateDirectory=loci
+StateDirectoryMode=0700
+UMask=0077
+
+ProtectSystem=strict
+ReadWritePaths=/srv/files/documents
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+LockPersonality=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+SystemCallFilter=@sandbox
+SystemCallErrorNumber=EPERM
+MemoryMax=4G
+MemorySwapMax=0
+TasksMax=160
+
+[Install]
+WantedBy=multi-user.target

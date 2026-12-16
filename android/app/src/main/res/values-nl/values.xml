@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="where">Waar woont jouw Loci?</string>
+    <string name="where_more">Het adres dat je ook in de browser gebruikt.</string>
+    <string name="open">Openen</string>
+    <string name="no_address">Dit is geen webadres. Het begint met https://</string>
+    <string name="opening">Loci gaat open…</string>
+    <string name="away">Loci geeft geen antwoord</string>
+    <string name="away_more">Je bestanden zijn veilig. Is je telefoon online, en staat je VPN aan als je die nodig hebt om thuis te komen?</string>
+    <string name="unsafe">De verbinding is niet veilig</string>
+    <string name="unsafe_more">Het certificaat van dit adres klopt niet, dus er is niets geladen.</string>
+    <string name="again">Nog een keer</string>
+    <string name="other">Een ander adres</string>
+    <string name="saving">Komt in Downloads: %1$s</string>
+</resources>

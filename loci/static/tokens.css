@@ -1,0 +1,155 @@
+:root {
+  color-scheme: light;
+  --canvas: #f3f4ef;
+  --surface: #fffefa;
+  --surface-raised: #ffffff;
+  --surface-soft: #e9ede6;
+  --ink: #20302b;
+  --muted: #5b6861;
+  --faint: #65726b;
+  --line: #dde3db;
+  --line-strong: #cbd4ca;
+  --sidebar: #173b33;
+  --sidebar-deep: #102e28;
+  --sidebar-ink: #edf4ed;
+  --sidebar-muted: #a9bdb2;
+  --accent: #edbb63;
+  --accent-ink: #342613;
+  --accent-soft: #f8e8c7;
+  --danger: #a93c34;
+  --danger-ink: #ffffff;
+  --danger-soft: #f9e5e1;
+  --folder: #dfac57;
+  --doc: #6283bd;
+  --odt: #5b9a89;
+  --md: #8970ad;
+  --media: #c4776e;
+  --shadow-sm: 0 1px 2px rgb(24 43 35 / 4%), 0 3px 12px rgb(24 43 35 / 3%);
+  --shadow-lg: 0 24px 70px rgb(12 32 25 / 20%), 0 4px 16px rgb(12 32 25 / 8%);
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --font: Inter, Aptos, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, "Noto Serif", Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --tap: 44px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #111915;
+  --surface: #1a241f;
+  --surface-raised: #202c26;
+  --surface-soft: #26342d;
+  --ink: #ecf2ec;
+  --muted: #a8b5ac;
+  --faint: #93a299;
+  --line: #334139;
+  --line-strong: #435248;
+  --sidebar: #0d1713;
+  --sidebar-deep: #09110e;
+  --sidebar-ink: #edf4ed;
+  --sidebar-muted: #9aafa0;
+  --accent-soft: #493a22;
+  --danger: #ef8f84;
+  --danger-ink: #2a0e0b;
+  --danger-soft: #472c29;
+  --shadow-sm: 0 2px 10px rgb(0 0 0 / 12%);
+  --shadow-lg: 0 24px 70px rgb(0 0 0 / 45%);
+}
+
+:root[data-accent="coral"] { --faint: #7d665e; --canvas: #f6f1ed; --sidebar: #56342e; --sidebar-deep: #402722; --sidebar-muted: #d4b8ae; --accent: #efad90; --accent-ink: #44231b; --accent-soft: #f6ddd3; }
+:root[data-accent="sage"] { --faint: #64705a; --canvas: #f2f4ec; --sidebar: #35402e; --sidebar-deep: #273122; --sidebar-muted: #bbc9ac; --accent: #c0d69a; --accent-ink: #29351d; --accent-soft: #e2ebd2; }
+:root[data-accent="blue"] { --faint: #5e717f; --canvas: #eef3f7; --sidebar: #1f3c52; --sidebar-deep: #152d40; --sidebar-muted: #aec6d6; --accent: #a4ccea; --accent-ink: #173147; --accent-soft: #dceaf5; }
+:root[data-accent="lavender"] { --faint: #73637d; --canvas: #f5f1f7; --sidebar: #483653; --sidebar-deep: #35283f; --sidebar-muted: #cbb9d4; --accent: #d7b8e9; --accent-ink: #392244; --accent-soft: #eadcf2; }
+:root[data-accent="graphite"] { --faint: #676d73; --canvas: #f2f3f4; --sidebar: #32373b; --sidebar-deep: #24282c; --sidebar-muted: #b6bec5; --accent: #d8c6a4; --accent-ink: #342d22; --accent-soft: #e7e4df; }
+
+:root[data-theme="dark"][data-accent="coral"] { --faint: #ab958c; --canvas: #1a1311; --surface: #241a17; --surface-raised: #2c201c; --surface-soft: #382722; --ink: #f5eae6; --muted: #c0a79e; --line: #47352f; --line-strong: #5c453d; --sidebar: #211311; --sidebar-deep: #170d0b; --accent-soft: #4a2c25; }
+:root[data-theme="dark"][data-accent="sage"] { --faint: #98a58a; --canvas: #141912; --surface: #1d2419; --surface-raised: #252e20; --surface-soft: #303b28; --ink: #edf2e6; --muted: #aebc9e; --line: #3a4731; --line-strong: #4b5b40; --sidebar: #10160d; --sidebar-deep: #0b1009; --accent-soft: #384628; }
+:root[data-theme="dark"][data-accent="blue"] { --faint: #8fa3b1; --canvas: #11181f; --surface: #18232c; --surface-raised: #1e2c37; --surface-soft: #263845; --ink: #e8f0f6; --muted: #a1b6c4; --line: #304451; --line-strong: #415a69; --sidebar: #0d151c; --sidebar-deep: #091016; --accent-soft: #263f52; }
+:root[data-theme="dark"][data-accent="lavender"] { --faint: #a191ad; --canvas: #18141d; --surface: #211a28; --surface-raised: #2a2133; --surface-soft: #372b42; --ink: #f0e8f5; --muted: #b6a4c2; --line: #40334c; --line-strong: #554366; --sidebar: #120e17; --sidebar-deep: #0c0910; --accent-soft: #453153; }
+:root[data-theme="dark"][data-accent="graphite"] { --faint: #989fa6; --canvas: #151719; --surface: #1e2124; --surface-raised: #272b2f; --surface-soft: #32373c; --ink: #eceff1; --muted: #aeb6bd; --line: #3b4147; --line-strong: #4d555d; --sidebar: #101214; --sidebar-deep: #0b0d0f; --accent-soft: #443d31; }
+
+html.waiting body { visibility: hidden; } /* until i18n.js knows the language */
+* { box-sizing: border-box; scrollbar-color: var(--line-strong) transparent; scrollbar-width: thin; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--canvas); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { color: inherit; font: inherit; }
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
+button { border: 0; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .45; }
+a { color: inherit; }
+svg { display: block; }
+[data-icon] > svg, svg.icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+[hidden] { display: none !important; }
+dialog:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.skip-link { position: fixed; z-index: 1000; left: 16px; top: -80px; background: var(--accent); color: var(--accent-ink); padding: 12px 18px; border-radius: 10px; font-weight: 700; }
+.skip-link:focus { top: 12px; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px; color: var(--muted); font: 11px var(--font); white-space: nowrap; }
+.icon-button { align-items: center; background: transparent; border-radius: 10px; color: var(--muted); display: inline-flex; height: var(--tap); justify-content: center; min-width: var(--tap); padding: 0; text-decoration: none; transition: background .18s, color .18s; }
+.icon-button:hover { background: var(--surface-soft); color: var(--ink); }
+.button { align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 11px; display: inline-flex; gap: 8px; justify-content: center; min-height: var(--tap); padding: 9px 14px; font-weight: 650; text-decoration: none; transition: transform .15s var(--ease), background .15s, border-color .15s; }
+.button:hover { background: var(--surface-soft); border-color: var(--line-strong); }
+.button:active { transform: translateY(1px); }
+.button .icon, .button [data-icon] { flex: 0 0 auto; }
+.button svg { width: 18px; height: 18px; }
+.button-primary { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
+.button-primary:hover { background: color-mix(in srgb, var(--accent) 88%, white); border-color: transparent; }
+.button-quiet { background: transparent; border-color: transparent; color: var(--muted); }
+.button-quiet:hover { color: var(--ink); }
+.button-danger { background: var(--danger); border-color: transparent; color: var(--danger-ink); }
+.button-danger:hover { background: color-mix(in srgb, var(--danger) 88%, black); }
+.field { display: grid; gap: 7px; font-weight: 650; }
+.field small { color: var(--muted); font-weight: 400; }
+.field input, .field select, .sort-control select { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 11px; min-height: var(--tap); padding: 10px 12px; width: 100%; }
+.field input:focus, .field select:focus { border-color: var(--accent); outline: 3px solid var(--accent-soft); }
+.field-error { color: var(--danger); min-height: 20px; margin: 6px 0 0; font-size: 13px; }
+.form-note { color: var(--muted); font-size: 13px; }
+.eyebrow { color: var(--muted); display: block; font-size: 11px; font-weight: 750; letter-spacing: .11em; margin-bottom: 4px; text-transform: uppercase; }
+.status-dot { background: #7bb68a; border-radius: 50%; box-shadow: 0 0 0 3px rgb(123 182 138 / 12%); display: inline-block; flex: 0 0 auto; height: 7px; width: 7px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+
+/* Signature: a night out, and the morning after. Light: cream paper, the neon as ink, the wine of the night in the
+   sidebar. Dark: warm night, neon rose, a streetlight of amber, the green light of a rack that is fine. Text stays
+   readable in both (the contrast test measures them like the others). */
+:root[data-accent="signature"] {
+  --canvas: #f8efe6; --surface: #fffaf5; --surface-raised: #ffffff; --surface-soft: #f3e3d6;
+  --ink: #2a1416; --muted: #6b4a48; --faint: #7d5d57; --line: #ead8ca; --line-strong: #d9bfac;
+  --sidebar: #2b1517; --sidebar-deep: #200f11; --sidebar-ink: #f7ecdf; --sidebar-muted: #d4b5ad;
+  --accent: #ff8a98; --accent-ink: #2a0b10; --accent-soft: #ffe0e4;
+  --folder: #e0566b; --danger: #a8323a; --danger-ink: #ffffff; --danger-soft: #fbe3e5;
+  --signature-glow: rgb(224 86 107 / 35%); --signature-light: #f2a93b;
+}
+:root[data-theme="dark"][data-accent="signature"] {
+  color-scheme: dark;
+  --canvas: #120d0b; --surface: #1c1411; --surface-raised: #241a16; --surface-soft: #2f221d;
+  --ink: #f7ecdf; --muted: #d2bfab; --faint: #a7917d; --line: #3b2b23; --line-strong: #56402f;
+  --sidebar: #0d0908; --sidebar-deep: #080504; --sidebar-ink: #f7ecdf; --sidebar-muted: #c4ae98;
+  --accent: #ff7a8a; --accent-ink: #2a0b10; --accent-soft: #4a1d25;
+  --folder: #ff7a8a; --danger: #ff9a8a; --danger-ink: #2a0b10; --danger-soft: #4a2420;
+  --shadow-sm: 0 2px 10px rgb(0 0 0 / 30%); --shadow-lg: 0 24px 70px rgb(0 0 0 / 60%);
+  --signature-glow: rgb(255 122 138 / 55%);
+}
+:root[data-accent="signature"] body { background: radial-gradient(900px 500px at 90% -10%, rgb(255 122 138 / 10%), transparent 60%), radial-gradient(700px 500px at -10% 110%, rgb(242 169 59 / 8%), transparent 60%), var(--canvas); }
+/* folders as neon tubes: lit at night, inked by day */
+:root[data-accent="signature"] .type-folder .file-visual { background: radial-gradient(circle at 50% 55%, var(--signature-glow), transparent 64%), var(--surface-soft); color: var(--folder); }
+:root[data-theme="dark"][data-accent="signature"] .type-folder .file-visual { background: radial-gradient(circle at 50% 55%, rgb(255 122 138 / 12%), transparent 62%), #160f0d; }
+:root[data-accent="signature"] .type-folder .file-visual > svg,
+:root[data-accent="signature"] .type-folder .file-row-visual svg { filter: drop-shadow(0 0 1px var(--signature-glow)) drop-shadow(0 0 8px var(--signature-glow)); }
+:root[data-theme="dark"][data-accent="signature"] .type-folder .file-visual > svg,
+:root[data-theme="dark"][data-accent="signature"] .type-folder .file-row-visual svg { filter: drop-shadow(0 0 2px rgb(255 122 138 / 90%)) drop-shadow(0 0 9px rgb(255 122 138 / 55%)); }
+:root[data-accent="signature"] .type-folder:hover .file-visual > svg { animation: signature-flicker .9s steps(1, end) 1; }
+@keyframes signature-flicker { 0% { opacity: 1; } 12% { opacity: .35; } 18% { opacity: 1; } 32% { opacity: .55; } 38%, 100% { opacity: 1; } }
+/* the mark: the pin that is also a heel */
+:root[data-accent="signature"] .brand-pin { display: none; }
+:root[data-accent="signature"] .brand-heel { display: inline; fill: var(--accent); stroke: none; }
+:root[data-accent="signature"] .door-brand .brand-heel { fill: var(--signature-light); }
+:root[data-accent="signature"] .brand-mark { stroke: var(--signature-light); filter: drop-shadow(0 0 4px rgb(255 122 138 / 70%)); }
+/* buttons that matter: the streetlight */
+:root[data-accent="signature"] .button-primary { background: var(--signature-light); color: #21140a; box-shadow: 0 0 0 3px rgb(242 169 59 / 16%), 0 8px 24px -10px rgb(242 169 59 / 70%); }
+:root[data-accent="signature"] .button-primary:hover { background: color-mix(in srgb, var(--signature-light) 86%, white); }
+@media (prefers-reduced-motion: reduce) { :root[data-accent="signature"] .type-folder:hover .file-visual > svg { animation: none; } }

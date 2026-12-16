@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21524a"/><stop offset="1" stop-color="#10302a"/></linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4c871"/><stop offset="1" stop-color="#e3a748"/></linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#room)"/>
+  <path d="M24 42a8 8 0 0 1 8-8h19a8 8 0 0 1 5.700 2.400L62.300 42H96a8 8 0 0 1 8 8v40H24z" fill="#b97f2b"/>
+  <path d="M33 47h62a4 4 0 0 1 4 4v30H29V51a4 4 0 0 1 4-4z" fill="#fbf5e6"/>
+  <path d="M20.500 62a7 7 0 0 1 7-7.500h73a7 7 0 0 1 7 7.500l-2.600 28.500a9 9 0 0 1-9 8.500H32.100a9 9 0 0 1-9-8.500z" fill="url(#front)"/>
+  <path fill-rule="evenodd" d="M64 94C54.500 85.500 50 79.500 50 73a14 14 0 0 1 28 0c0 6.500-4.500 12.500-14 21zm0-16a5.200 5.200 0 1 0 0-10.400A5.200 5.200 0 0 0 64 78z" fill="#173b33"/>
+</svg>
