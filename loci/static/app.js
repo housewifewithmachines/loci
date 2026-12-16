@@ -434,7 +434,7 @@ class Loci {
 
   overview() {
     const {all, hidden} = this.places(), shown = all.filter(root => !hidden.has(root.id)), places = shown.length ? shown : all;
-    this.view.render([]);
+    this.view.render([], {groups: null});  // the groups of a search before would otherwise be drawn without their files
     $('#file-area').replaceChildren(placeCards(places, root => this.go(root.id, '')));
     this.showState('files');
     $('#load-more').hidden = $('#look-further').hidden = true;

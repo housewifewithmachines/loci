@@ -570,6 +570,25 @@ class OverviewTests(BrowserCase):
         self.run_js("document.querySelector('#root-nav [data-place=one] button:last-child').click()")
         self.overview("test,two")
 
+    def test_an_emptied_search_with_groups_goes_home(self):
+        """The owner, 16 December: after a search with several kinds, emptying the box gave "Cannot read properties of undefined"."""
+        (self.root / "Projects" / "beach.txt").write_text("A day at the beach.")
+        photo(self.root / "beach.jpg", 3, (64, 48))
+        (self.root / "Beach days").mkdir()
+        self.installation.finished_index("beach", 3)
+        self.browser.navigate("about:blank")
+        self.browser.navigate(f"http://127.0.0.1:{self.installation.port}/")
+        self.overview()
+        self.run_js("(() => { const box = document.querySelector('#global-search'); box.value = 'beach'; box.form.requestSubmit(); })()")
+        self.browser.wait("document.querySelectorAll('.group-head').length > 1")
+        self.run_js("document.querySelector('#global-search').focus()")
+        self.run_js("(() => { const box = document.querySelector('#global-search'); box.value = ''; box.dispatchEvent(new Event('input')); })()")
+        self.overview()
+        self.assertTrue(self.run_js("document.querySelector('#error-state').hidden && !document.querySelector('#file-area').hidden"))
+        self.click("[data-overview=test] button")  # and a place after it is not drawn in the groups of the search either
+        self.shown(6)
+        self.assertEqual(self.run_js("document.querySelectorAll('.group-head').length"), 0)
+
     def test_loci_opens_there_and_a_search_comes_back_to_it(self):
         self.browser.navigate("about:blank")
         self.browser.navigate(f"http://127.0.0.1:{self.installation.port}/")
