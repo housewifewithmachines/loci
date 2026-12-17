@@ -218,6 +218,21 @@ class ScopeTests(AccountCase):
         overview = self.ask("GET", "index", who=self.noor)[1]
         self.assertEqual([(root["label"], root["items"]) for root in overview["roots"]], [("Noor", 3)])
 
+    def test_which_kind_comes_first_does_not_tell_where_it_lies(self):
+        """Noor writes a note with a word, and has a photo found by meaning: "first" said "photos" when the word stood in a
+        folder above her place (the album rule read the whole storage path), and "documents" when it stood nowhere."""
+        (self.mine / "probe.txt").write_text("secret lantern")
+        self.installation.finished_index("lantern", 1)
+        finder = self.installation.application.finder
+        real = finder.ranked
+
+        def ranked(text, **named):  # and a photo by meaning, as the model would add it
+            return [*real(text, **named), {"root": "test", "path": "Family/Secret/Noor/beach.jpg", "by": "meaning", "sort": "photos", "height": 4.0, "sure": True, "entry": 0}]
+
+        with mock.patch.object(finder, "ranked", ranked):
+            first = {word: self.ask("GET", f"search?q={word}", who=self.noor)[1]["first"] for word in ("lantern", "secret")}
+        self.assertEqual(first, {"lantern": "documents", "secret": "documents"})
+
     def test_stars_recent_settings_and_links_are_personal(self):
         story = {"root": self.place, "path": "story.md"}
         self.ask("POST", "favorite", {**story, "enabled": True}, who=self.noor)

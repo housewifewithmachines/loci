@@ -430,7 +430,7 @@ class Meaning:
                 spread[sort] = numpy.maximum(spread[sort], max(LEAST_SPREAD * float(numpy.median(spread[sort])), 1e-6))
         heights = (scores - ordinary[:, 0]) / spread
         faint = FAINT if " " in words else FAINT_WORD
-        here = self._within(ids, places)
+        here = self._within(ids, places, show_hidden)
         if here is None:
             here = numpy.ones(len(ids), dtype=bool)
         elif not here.any():
@@ -451,15 +451,16 @@ class Meaning:
             return []
         return [*pictures, self._best(ids, matrix, heights, some[numpy.argsort(-heights[some], kind="stable")], query, places, show_hidden)]
 
-    def _within(self, ids, places: list[tuple[Scope, str]]):
+    def _within(self, ids, places: list[tuple[Scope, str]], show_hidden: bool):
         """Which pieces lie in these folders, or None when that is everything there is. Known beforehand, a small folder does not have
         to be found back in the order of everything; and what fits best is then the best of that folder. So nothing that someone may
-        not see has a say in what they do see."""
+        not see has a say in what they do see; hidden files neither, when they are not shown. Everything (the owner) keeps them: to
+        leave them out there would cost a walk through every file at every question."""
         import numpy
 
         if {scope.storage.id for scope, folder in places if not folder and scope.hidden is None} == set(self.index.config.roots):
             return None
-        conditions, values = self.index.conditions(Query(), places, True)
+        conditions, values = self.index.conditions(Query(), places, show_hidden)
         with self.index.lock:
             rows = self.index.reader.execute(f"SELECT pieces.id FROM entries CROSS JOIN pieces ON pieces.entry=entries.id WHERE {' AND '.join(conditions)}", values).fetchall()
         return numpy.isin(ids, numpy.fromiter((row["id"] for row in rows), dtype=numpy.int64, count=len(rows)))

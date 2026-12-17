@@ -237,7 +237,7 @@ class Loci {
 
   readAddress() {
     const [first, ...rest] = location.hash.replace(/^#\//, '').split('/').map(part => { try { return decodeURIComponent(part); } catch { return ''; } });
-    const kept = history.state || {};
+    const kept = history.state || {}, before = this.place;
     if (first === 'search' && typeof kept.text === 'string' && kept.text) this.place = {page: 'search', root: this.place.root || this.roots[0].id, path: '', text: kept.text, inside: ''};
     else if (first === 'alike' && typeof kept.root === 'string' && typeof kept.path === 'string') this.place = {page: 'alike', root: kept.root, path: kept.path};
     else if (first === 'search' || first === 'alike') this.place = this.several() ? {page: 'home', root: this.roots[0].id, path: ''} : {page: 'files', root: this.roots[0].id, path: ''};
@@ -252,6 +252,8 @@ class Loci {
       if (!this.roots.some(root => root.id === first) && rest.some(Boolean)) history.replaceState({}, '', '#/');
       this.place = {page: 'files', root: (this.roots.find(root => root.id === first) || this.roots[0]).id, path: this.roots.some(root => root.id === first) ? rest.filter(Boolean).join('/') : ''};
     }
+    // Back or forward to another search text is another question too: begin again with everything, as search() does.
+    if (this.place.page === 'search' && this.place.text !== before.text) Object.assign(this, {also: new Set(), only: 'all', wider: false});
     $('#global-search').value = this.place.text || '';
   }
 
@@ -281,7 +283,8 @@ class Loci {
     $('#global-search').value = value;
     if (!text) return page !== 'search' ? null : this.place.home ? this.goHome() : this.go(root, this.place.from || '');
     if (page === 'search' && text === this.place.text) return null;
-    this.also = new Set();
+    // Another text is another question: begin again with everything (every search page has the same address, so refresh does not).
+    Object.assign(this, {also: new Set(), only: 'all', wider: false});
     const started = page === 'search' ? {from: this.place.from, inside: this.place.inside, home: this.place.home, start: this.place.start} : {from: page === 'files' ? path : '', inside: '', home: page === 'home', start: page};
     return this.moveTo({page: 'search', root, path: '', text, ...started}, page === 'search');
   }

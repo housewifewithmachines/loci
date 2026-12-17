@@ -3,6 +3,9 @@
 ## Unreleased
 
 **Fixed**
+- A search for one rare word that stands in a few documents puts those documents first, instead of a screen of photos above the one right document (unless the word is also the name of a folder or album that was found). Measured on a real archive of 150,000 files: documents first for such a word from 51% to 100%, photos first for an album question almost unchanged.
+- A new search text, and going back or forward to an earlier one, starts again on "Everything": a kind filter from before no longer makes the page say that nothing was found.
+- `python3 -m loci measure` measures what the screen shows (words and meaning together), a rare word inside a document, and questions about nothing; it prints numbers only, stops when another model answers, and never stops on a strange name.
 - The first search after a start is as quick as the next: search by meaning puts its index in memory as soon as Loci starts, and again after a folder was closed, instead of at the first question.
 - Emptying the search box after a search with several kinds of results (photos, documents, folders) goes back to My files instead of showing "Cannot read properties of undefined".
 - Pictures are fetched a few at a time, those on the screen first. On a slow connection the screen no longer holds more connections than Loci allows one sender, and a picture that was refused because Loci was busy is asked for again instead of staying an icon.

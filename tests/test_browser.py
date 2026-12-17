@@ -274,6 +274,63 @@ class DeskTests(BrowserCase):
         self.title("Projects")
         self.assertEqual(self.run_js("document.querySelector('#global-search').value"), "")
 
+    def test_a_new_search_text_begins_again_with_everything(self):
+        """Documents chosen for one question are not a filter on the next: "harbour" names only a folder, and shows it."""
+        (self.root / "Projects" / "garden.txt").write_text("The pond goes on the left.")
+        (self.root / "Projects" / "Pond").mkdir()
+        (self.root / "Harbour").mkdir()
+        self.installation.finished_index("harbour", 1)
+        typed = "(() => {{ const box = document.querySelector('#global-search'); box.value = {!r}; box.form.requestSubmit(); }})()"
+        self.run_js(typed.format("pond"))
+        self.title("‘pond’")
+        self.browser.wait("[...document.querySelectorAll('#kind-filter .kind')].some(chip => chip.textContent.startsWith('Documents'))")
+        self.run_js("[...document.querySelectorAll('#kind-filter .kind')].find(chip => chip.textContent.startsWith('Documents')).click()")
+        self.browser.wait("document.querySelector('#kind-filter .kind[aria-pressed=true]')?.textContent.startsWith('Documents')")
+        self.shown(1)
+        self.run_js(typed.format("harbour"))
+        self.title("‘harbour’")
+        self.shown(1)
+        self.assertEqual(self.names(), ["Harbour"])
+        self.assertTrue(self.run_js("document.querySelector('#empty-state').hidden"))
+
+    def test_back_and_forward_to_another_search_text_begin_again_with_everything(self):
+        """Typed, then back and forward over a folder in between: every search text comes back on "Everything"."""
+        (self.root / "Projects" / "garden.txt").write_text("The pond goes on the left.")
+        (self.root / "Projects" / "Pond").mkdir()
+        (self.root / "Harbour").mkdir()
+        self.installation.finished_index("harbour", 1)
+        typed = "(() => {{ const box = document.querySelector('#global-search'); box.value = {!r}; box.form.requestSubmit(); }})()"
+        pressed = "document.querySelector('#kind-filter .kind[aria-pressed=true]')?.textContent || ''"
+        self.run_js(typed.format("harbour"))
+        self.title("‘harbour’")
+        self.shown(1)
+        self.run_js("location.hash = '#/test/Projects'")
+        self.title("Projects")
+        self.run_js(typed.format("pond"))
+        self.title("‘pond’")
+        web = "!!document.querySelector('#kind-filter .kind.off[title=\"Look in Web pages too\"]')"
+        self.browser.wait(web)
+        self.run_js("document.querySelector('#kind-filter .kind.off[title=\"Look in Web pages too\"]').click()")
+        self.browser.wait("!" + web)
+        self.browser.wait("[...document.querySelectorAll('#kind-filter .kind')].some(chip => chip.textContent.startsWith('Documents'))")
+        self.run_js("[...document.querySelectorAll('#kind-filter .kind')].find(chip => chip.textContent.startsWith('Documents')).click()")
+        self.browser.wait("document.querySelector('#kind-filter .kind[aria-pressed=true]')?.textContent.startsWith('Documents')")
+        self.shown(1)
+        # Back over the folder in one step (the history menu of the browser): the search page stays the search page.
+        self.run_js("history.go(-2)")
+        self.title("‘harbour’")
+        self.shown(1)
+        self.assertEqual(self.names(), ["Harbour"])
+        self.assertTrue(self.run_js("document.querySelector('#empty-state').hidden"))
+        self.assertTrue(self.run_js(web), "web pages, added for 'pond' only, are left out again")
+        # Forward again: "pond" with everything it has, not only its documents.
+        self.run_js("history.go(2)")
+        self.title("‘pond’")
+        self.shown(2)
+        self.assertFalse(self.run_js(pressed).startswith("Documents"))
+        self.assertTrue(self.run_js("document.querySelector('#empty-state').hidden"))
+        self.assertTrue(self.run_js(web))
+
     def test_what_was_chosen_elsewhere_is_not_chosen_here(self):
         self.choose("note.md")
         self.run_js("location.hash = '#/test/Projects'")

@@ -262,7 +262,7 @@ class OthersTests(unittest.TestCase):
 
             before, seen = mine(), []
             real = meaning._within
-            with mock.patch.object(meaning, "_within", lambda ids, places: seen.append(real(ids, places)) or seen[-1]):
+            with mock.patch.object(meaning, "_within", lambda *asked: seen.append(real(*asked)) or seen[-1]):
                 (Path(elsewhere) / "theirs.txt").write_text("dog dog dog")
                 installation.application.index.request()
                 deadline = time.monotonic() + 10
@@ -271,6 +271,27 @@ class OthersTests(unittest.TestCase):
                 wait_until_done(meaning)
                 self.assertEqual(mine(), before)
             self.assertIsNotNone(seen[-1])  # what others have was not looked at
+
+    def test_a_hidden_file_does_not_set_the_bar_of_what_i_find(self):
+        """A dot-named text that fits better raised the bar (NEAR_BEST of the best) and then was not shown itself."""
+        from model_world import FakeModel
+        from loci.meaning import wait_until_done
+        from loci.query import parse
+        model = FakeModel()
+        self.addCleanup(model.close)
+        installation = Installation(models=[{"id": "fake", "label": "Trial", "address": model.address}], own_login=True)
+        self.addCleanup(installation.close)
+        (installation.root / "Noor/.old").mkdir(parents=True)
+        (installation.root / "Noor/mixed.txt").write_text("The dog and the bill.")
+        (installation.root / "Noor/.old/dog.txt").write_text("dog puppy wags barks")
+        installation.finished_index("bill", 1)
+        application = installation.application
+        application.meaning.switch_on("fake")
+        wait_until_done(application.meaning)
+        identifier = application.accounts.save({"name": "Noor", "scopes": [{"root": "test", "folder": "Noor"}]}, application.fs)
+        places = [(scope, scope.folder) for scope in application.desk(application.accounts.user(identifier)).scopes]
+        found = lambda hidden: [hit["path"] for group in application.meaning.search("dog", parse("dog"), places, hidden) for hit in group]  # noqa: E731
+        self.assertEqual((found(False), found(True)), (["Noor/mixed.txt"], ["Noor/.old/dog.txt"]))
 
     def test_a_folder_keeps_its_name_while_it_is_given_to_someone(self):
         installation = Installation(own_login=True)

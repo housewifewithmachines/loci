@@ -615,10 +615,11 @@ class Application:
         offset, limit = query.number("offset", 0, 100_000_000), min(query.number("limit", 200, 500), self.config.limits["search_results"])  # of one page
         left_out = frozenset((query.text("without") or "").split(",")) & frozenset(KINDS)
         places = [(scope, scope.place(folder)[1]) for scope in scopes]
-        rows = self.rankings.get((desk.user.id, text, chosen, folder, hidden, left_out, further), bool(offset or kind),
+        walking = bool(offset or kind)  # a further page of a list, or of one kind: the browser arranges nothing by it
+        rows = self.rankings.get((desk.user.id, text, chosen, folder, hidden, left_out, further), walking,
                                  lambda: self.finder.ranked(text, places=places, show_hidden=hidden, left_out=left_out, further=further))
         counts = Counter(row["sort"] for row in rows)
-        first = self._leading(rows, self.index.parsed(text))
+        first = None if walking else self._leading(self._within(desk, rows), self.index.parsed(text))
         if query.flag("overview") and len(counts) > 1:  # the best of each kind, side by side
             seen, page, end = Counter(), [], len(rows)
             for row in rows:
@@ -638,14 +639,41 @@ class Application:
         }
 
     @staticmethod
+    def _within(desk: Desk, rows: list[dict]) -> list[dict]:
+        """The rows with the path as this person sees it (as `hydrate` shows them): the names of folders above their place
+        are not theirs to learn, also not from which kind comes first."""
+        seen = []
+        for row in rows:
+            try:
+                seen.append({**row, "path": desk.fs.find(row["root"], row["path"])[1]})
+            except AppError:
+                continue
+        return seen
+
+    @staticmethod
     def _leading(entries: list[dict], query) -> str:
-        """Was this a question for a photo or for a document? With a time: a photo. A document that is called so is meant; else what fits better."""
+        """Was this a question for a photo or for a document? With a time: a photo. A document that is called so is meant,
+        and so is one that holds a rare word that names no album; else what fits better."""
         if query.period and any(entry["sort"] == "photos" for entry in entries):
             return "photos"
         called = [folded(word) for word in query.plain]
         documents = [entry for entry in entries if entry["sort"] == "documents"]
+        if any(all(word in folded(entry["path"].rpartition("/")[2]) for word in called) for entry in documents):
+            return "documents"
+        # A word from inside a text ("taxatierapport") has no fit (height), so any photo beat it. One word, in no more texts
+        # than the overview shows of a kind, and in the address of nothing else found (an album's name: "Texel", and a
+        # booking for Texel; a picture called so, "strand.png", is an album of one): the texts are meant. Bench, photo-heavy:
+        # a rare word .375 -> .971 MRR, photos and documents as seen unchanged; without the album, photos first .900 -> .500;
+        # without one word or few, "our new house" and "birthday" lose their photos. Not also "no photo fits surely": a rare
+        # word's best photo fits up to 8, and the word falls .927 -> .517. The address is the one this person sees. Words
+        # under three letters are looked for in names only (as `measure` asks), so they do not make a second word here. A
+        # quoted phrase is as many words as it has: '"our new house"' says what 'our new house' says.
+        inside = [word for phrase in called for word in phrase.split() if len(word) >= 3]
+        found = sum(entry.get("by") == "words" for entry in documents)
+        if len(inside) == 1 and 0 < found <= EACH_KIND and not any(inside[0] in folded(entry["path"]) for entry in entries if entry["sort"] != "documents"):
+            return "documents"
         photos = max((entry.get("height", 0) for entry in entries if entry["sort"] == "photos"), default=0)
-        return "documents" if any(all(word in folded(entry["path"].rpartition("/")[2]) for word in called) for entry in documents) or photos < max((entry.get("height", 0) for entry in documents), default=0) else "photos"
+        return "documents" if photos < max((entry.get("height", 0) for entry in documents), default=0) else "photos"
 
     def _named(self, query: Parameters) -> tuple[str | None, str | None]:
         """Root and path: from the body of a question, or out of the reference in an address."""
