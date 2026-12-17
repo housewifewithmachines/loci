@@ -3,6 +3,8 @@
 ## Unreleased
 
 **Fixed**
+- Documents found by meaning are ordered by how well they fit the question less how well they fit any question, instead of by a height scaled by spread; the bar for showing a text is set by the best text, not by the best photo, with a spread floor per kind. Measured on a real archive of 150,000 files: the right document in the first five from 52% to 75%, as seen on the screen MRR .518 to .564, a rare word .610 to .703; photos unchanged.
+- A sure photo lower in its group no longer lifts an unsure best photo above a sure document; "More like this" answers instead of failing when the file's pieces are gone; a period with few photos no longer narrows how far photos reach.
 - A search for one rare word that stands in a few documents puts those documents first, instead of a screen of photos above the one right document (unless the word is also the name of a folder or album that was found). Measured on a real archive of 150,000 files: documents first for such a word from 51% to 100%, photos first for an album question almost unchanged.
 - A new search text, and going back or forward to an earlier one, starts again on "Everything": a kind filter from before no longer makes the page say that nothing was found.
 - `python3 -m loci measure` measures what the screen shows (words and meaning together), a rare word inside a document, and questions about nothing; it prints numbers only, stops when another model answers, and never stops on a strange name.

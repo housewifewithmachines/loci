@@ -34,7 +34,17 @@ WAIT_SECONDS = 60
 # web page or a project, they would take most of the time, and they come up for questions that are not about them.
 WRITTEN, SAVED_PAGES = (".docx", ".markdown", ".md", ".odt", ".pdf", ".txt"), (".htm", ".html")
 CLOSED_SECONDS = 600  # how long the list of closed files is trusted
-NEAR_BEST = .7
+# A text is shown when it fits at least this part as well (in height) as the best piece that the question can return (the
+# pieces in the places, kinds and filters it asks for). Lowering shows more texts of every kind and never fewer: the set is
+# monotone in NEAR_BEST, and FAINT is only the floor while NEAR_BEST * best < FAINT: for multi-word questions (FAINT 2.4)
+# that is while the best piece is under 4.0 at .6 and under 4.8 at .5; for one-word questions (FAINT_WORD 3.0) 5.0 and
+# 6.0. Above it, a lower NEAR_BEST also lets texts under FAINT through. The owner's archive table quoted in Herstelronde 1
+# (.7 -> .6: documents as seen MRR .566 -> .577, nDCG .610 -> .628; rare word MRR .641 -> .719; nothing usually 1,
+# at most 24 -> 26) was taken with the per-kind units (again the units now) but before the doubt/filter repairs; it is
+# not from this exact scorer and the regie has to measure .6/.7 again. With this code the bench gives the same numbers at
+# .6 and .7 (world 168/100: MRR .840/.935; heavy 183/115: MRR .714/.793 at .6, .713/.793 at .7), and the public sets at
+# .6 are in VERSLAG.md, Herstelronde 2. Lower, the lists grow long.
+NEAR_BEST = .6
 MOST = 20_000  # of one list: nobody walks that far, and it keeps one question from taking all memory
 ALIKE = 60
 # How far apart the questions lie for one piece, at the least: this part of what is usual for all pieces. A piece that fits
@@ -97,6 +107,21 @@ def pieces(name: str, text: str) -> list[str]:
     return [*found, current][:MOST_PIECES] if current else found
 
 
+def texts_in_order(heights, scores, usual, texts, faint: float, best: float):
+    """The places of the texts to show, the best first. The height (how much better than any question, in how far those lie
+    apart) says which are shown; the order is the fit less how well the piece fits any question, not divided. Divided (the
+    height), right texts came lower: public sets (VERSLAG.md, Herstelronde 1, NEAR_BEST .6), nDCG@10 SciFact-NL .646 -> .713,
+    ArguAna .330 -> .406 (texts by meaning alone, the same ones shown). Cosine alone was better there (.731, .444); the fit less the
+    usual was kept because on the bench a text about everything (a year report, a diary) comes before the right one with
+    cosine alone: MRR control .930 -> .918, and .935 with this (about one question of 100). So the public sets slightly favour
+    cosine and the bench slightly this; real archives must show whether the trade-off holds. `best`: the height of the best
+    piece of any kind, as before (measured with the best text instead: no better)."""
+    import numpy
+
+    some = numpy.flatnonzero(texts & (heights >= max(faint, NEAR_BEST * best)))
+    return some[numpy.argsort(usual[some] - scores[some], kind="stable")]
+
+
 class Meaning:
     def __init__(self, services: dict[str, ModelService], store: Store, index: SearchIndex, fs: Filesystem, thumbnails: Thumbnails, *, available: bool):
         self.services = services if available else {}
@@ -107,6 +132,7 @@ class Meaning:
         self.matrix = None
         self.ids = None
         self.pictured = None  # which pieces are a photo
+        self.hidden = None  # which pieces lie under a hidden folder
         self.ordinary = None  # for every piece, how well questions about anything at all fit it: middle and spread
         self.anchors = None
         self.cold = True  # the index is not in memory yet
@@ -192,7 +218,7 @@ class Meaning:
             self.index.writer.execute("VACUUM")
             self.index.writer.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         with self.matrix_lock:
-            self.matrix = self.ids = self.ordinary = self.pictured = None
+            self.matrix = self.ids = self.ordinary = self.pictured = self.hidden = None
 
     def _size(self, active: dict) -> int | None:
         """How many numbers this model gives. A choice from before this was kept has it in what was made."""
@@ -365,7 +391,7 @@ class Meaning:
 
     def forget_numbers(self) -> None:
         with self.matrix_lock:
-            self.matrix = self.ids = self.ordinary = self.pictured = None
+            self.matrix = self.ids = self.ordinary = self.pictured = self.hidden = None
             self.cold = True
         self.wake.set()
 
@@ -380,17 +406,22 @@ class Meaning:
             raise Changed  # it gets nothing: only the owner says which model may read everything
 
     def _numbers(self, anchors):
-        """All pieces as one block in memory. New ones are added to it; what is gone is left out when results are looked up."""
+        """All pieces as one block in memory. New ones are added to it; what is gone makes it reload, so the bar is only
+        set by pieces of files that are still there."""
         import numpy
 
         with self.matrix_lock:
             last = int(self.ids[-1]) if self.ids is not None and len(self.ids) else 0
             with self.index.lock:
-                count = self.index.reader.execute("SELECT count(*) FROM pieces").fetchone()[0]
-                rows = self.index.reader.execute("SELECT id, vector, passage='' AS picture FROM pieces WHERE id>? AND length(vector)=? ORDER BY id", (last, anchors.shape[1] * 2)).fetchall()
-                if self.ids is not None and len(self.ids) + len(rows) > 1.2 * count + 1000:
-                    self.matrix = self.ids = self.ordinary = self.pictured = None
-                    rows = self.index.reader.execute("SELECT id, vector, passage='' AS picture FROM pieces WHERE length(vector)=? ORDER BY id", (anchors.shape[1] * 2,)).fetchall()
+                count = self.index.reader.execute("SELECT count(*) FROM pieces JOIN entries ON entries.id=pieces.entry WHERE length(pieces.vector)=?", (anchors.shape[1] * 2,)).fetchone()[0]
+                rows = self.index.reader.execute(
+                    "SELECT pieces.id, pieces.vector, passage='' AS picture, entries.path AS path FROM pieces JOIN entries ON entries.id=pieces.entry "
+                    "WHERE pieces.id>? AND length(pieces.vector)=? ORDER BY pieces.id", (last, anchors.shape[1] * 2)).fetchall()
+                if self.ids is not None and (len(self.ids) + len(rows) != count or len(self.ids) + len(rows) > 1.2 * count + 1000):
+                    self.matrix = self.ids = self.ordinary = self.pictured = self.hidden = None
+                    rows = self.index.reader.execute(
+                        "SELECT pieces.id, pieces.vector, passage='' AS picture, entries.path AS path FROM pieces JOIN entries ON entries.id=pieces.entry "
+                        "WHERE length(pieces.vector)=? ORDER BY pieces.id", (anchors.shape[1] * 2,)).fetchall()
             if rows:
                 ids = numpy.fromiter((row["id"] for row in rows), dtype=numpy.int64, count=len(rows))
                 block = numpy.frombuffer(b"".join(row["vector"] for row in rows), dtype="<i2").reshape(len(rows), -1)
@@ -398,6 +429,8 @@ class Meaning:
                 self.ordinary = usual if self.ordinary is None else numpy.concatenate([self.ordinary, usual])
                 pictured = numpy.fromiter((bool(row["picture"]) for row in rows), dtype=bool, count=len(rows))
                 self.pictured = pictured if self.pictured is None else numpy.concatenate([self.pictured, pictured])
+                hidden = numpy.fromiter((any(part.startswith(".") for part in row["path"].split("/")) for row in rows), dtype=bool, count=len(rows))
+                self.hidden = hidden if self.hidden is None else numpy.concatenate([self.hidden, hidden])
                 self.ids = ids if self.ids is None else numpy.concatenate([self.ids, ids])
                 self.matrix = block if self.matrix is None else numpy.concatenate([self.matrix, block])
             return self.ids, self.matrix, self.ordinary, self.pictured
@@ -424,19 +457,28 @@ class Meaning:
         asked /= max(float(numpy.linalg.norm(asked)), 1e-9) * SCALE
         scores = numpy.concatenate([matrix[start:start + 20_000].astype(numpy.float32) @ asked for start in range(0, len(ids), 20_000)])
         # How much better than any other question would. Otherwise a text about everything turns up everywhere.
+        # A floor per kind, as live: the shared floor lowered the text floor on a photo-heavy archive and let documents
+        # overtake photos (photos first on the real archive .664 -> .639).
         spread = ordinary[:, 1].copy()
         for sort in (pictured, ~pictured):
             if sort.any():
                 spread[sort] = numpy.maximum(spread[sort], max(LEAST_SPREAD * float(numpy.median(spread[sort])), 1e-6))
         heights = (scores - ordinary[:, 0]) / spread
-        faint = FAINT if " " in words else FAINT_WORD
-        here = self._within(ids, places, show_hidden)
+        # Same word rule as the browser/measure's meaningful words: articles do not make one word a sentence.
+        faint = FAINT if len([word for word in words.split() if len(word) >= 3]) > 1 else FAINT_WORD
+        here = self._within(ids, places, show_hidden, query)
         if here is None:
             here = numpy.ones(len(ids), dtype=bool)
         elif not here.any():
             return []
         some = numpy.flatnonzero(pictured & here)
-        apart = max(float(scores[some].std()), 1e-6) if len(some) > 1 else 1.0
+        # The reach of the photos over all photos in these places, before the time asked for narrows them (as before):
+        # a period with few photos would otherwise shrink it and drop a right photo of that time.
+        spread_over = some
+        if query.period:
+            wide = self._within(ids, places, show_hidden, replace(query, period=None))
+            spread_over = numpy.flatnonzero(pictured & (numpy.ones(len(ids), dtype=bool) if wide is None else wide))
+        apart = max(float(scores[spread_over].std()), 1e-6) if len(spread_over) > 1 else 1.0
         if query.period:  # first the photos of that time, and then the best of those
             with self.index.lock:
                 then = self.index.reader.execute("SELECT pieces.id FROM taken CROSS JOIN pieces ON pieces.entry=taken.entry WHERE taken.day LIKE ?", (query.period.day,)).fetchall()
@@ -446,21 +488,26 @@ class Meaning:
             some = some[numpy.argsort(-scores[some], kind="stable")]
         # A photo someone took, and any other picture (from a website, a scan, a drawing): the second never pushes away the first.
         pictures = [self._best(ids, matrix, heights, order, query, places, show_hidden, scores, dated, (PICTURE_REACH if further else PICTURE_DROP) * apart) for order, dated in ((some, True), (some[heights[some] >= faint], False))]
-        some = numpy.flatnonzero(~pictured & here & (heights >= max(faint, NEAR_BEST * float(heights[here].max()))))
+        some = texts_in_order(heights, scores, ordinary[:, 0], ~pictured & here, faint, float(heights[here].max()))
         if self.active is not active:  # switched off while it was counting
             return []
-        return [*pictures, self._best(ids, matrix, heights, some[numpy.argsort(-heights[some], kind="stable")], query, places, show_hidden)]
+        return [*pictures, self._best(ids, matrix, heights, some, query, places, show_hidden)]
 
-    def _within(self, ids, places: list[tuple[Scope, str]], show_hidden: bool):
-        """Which pieces lie in these folders, or None when that is everything there is. Known beforehand, a small folder does not have
-        to be found back in the order of everything; and what fits best is then the best of that folder. So nothing that someone may
-        not see has a say in what they do see; hidden files neither, when they are not shown. Everything (the owner) keeps them: to
-        leave them out there would cost a walk through every file at every question."""
+    def _within(self, ids, places: list[tuple[Scope, str]], show_hidden: bool, query=None):
+        """Which pieces this question can return: in these folders, in the kinds and filters it asks for, visible when
+        hidden files are not shown. None when that is everything in memory (the owner asks for everything and shows
+        hidden); a hidden mask serves the owner without hidden files. Otherwise the same conditions as `_rows`, so what
+        is filtered out cannot set the bar or cut the photos."""
         import numpy
 
-        if {scope.storage.id for scope, folder in places if not folder and scope.hidden is None} == set(self.index.config.roots):
-            return None
-        conditions, values = self.index.conditions(Query(), places, show_hidden)
+        query = Query() if query is None else query
+        if {scope.storage.id for scope, folder in places if not folder and scope.hidden is None} == set(self.index.config.roots) and not query.left_out and query.period is None and not query.filtered:
+            if show_hidden:
+                return None
+            hidden = getattr(self, "hidden", None)
+            if hidden is not None and len(hidden) == len(ids):
+                return ~hidden
+        conditions, values = self.index.conditions(query, places, show_hidden)
         with self.index.lock:
             rows = self.index.reader.execute(f"SELECT pieces.id FROM entries CROSS JOIN pieces ON pieces.entry=entries.id WHERE {' AND '.join(conditions)}", values).fetchall()
         return numpy.isin(ids, numpy.fromiter((row["id"] for row in rows), dtype=numpy.int64, count=len(rows)))
@@ -476,7 +523,15 @@ class Meaning:
             allowed = {row["piece"]: row for row in self._rows([int(ids[place]) for place in some], query, places, show_hidden)}
             for place in some:
                 row = allowed.get(int(ids[place]))
-                if not row or row["entry"] in found or (scores is not None and bool(row["day"]) != dated):
+                if not row or (scores is not None and bool(row["day"]) != dated):
+                    continue
+                if row["entry"] in found:
+                    # The file keeps the first passage in the order, but height and sure are the best of all its pieces:
+                    # they say how well the file fits, also for the kind that leads on the screen.
+                    hit = found[row["entry"]]
+                    if heights[place] > hit["height"]:
+                        hit["height"] = float(heights[place])
+                        hit["sure"] = bool(heights[place] >= SURE)
                     continue
                 if scores is not None:
                     best = float(scores[place]) if best is None else best
@@ -520,6 +575,8 @@ class Meaning:
         except Unavailable:
             raise AppError(503, "model_unavailable", "The model does not answer now. Try again in a moment.") from None
         mine = numpy.frombuffer(own["vector"], dtype="<i2")
+        if ids is None or matrix is None or matrix.shape[1] != len(mine):  # gone while this was asked (switched off, remade)
+            raise AppError(404, "not_known", "Loci has not read this file for its meaning yet.")
         near = numpy.concatenate([matrix[start:start + 20_000].astype(numpy.float32) @ (mine / SCALE).astype(numpy.float32) for start in range(0, len(ids), 20_000)])
         order = numpy.argsort(-near, kind="stable")[:2000]
         allowed = {row["piece"]: row for row in self._rows([int(ids[place]) for place in order], Query(), places, False)}
@@ -594,8 +651,12 @@ class Finder:
             if pictures:  # there are photos from that time: those of another time are not what was asked for
                 found = found[2:]
             for rows in found:  # a photo and a text cannot be compared, their places can
-                # Pictures keep their own order to the end: a doubt weighs on all of them or on none.
-                doubt = None if not rows or rows[0]["passage"] else (1 if rows[0]["sure"] else .5)
+                # Texts keep their own doubt per row (the order is by fit less the usual fit, sure is by height); a
+                # picture kind keeps the doubt of its best picture, as before: a sure picture lower down does not lift it.
+                if rows and rows[0]["passage"]:
+                    doubt = None
+                else:
+                    doubt = 1 if rows and rows[0]["sure"] else .5
                 for place, row in enumerate(rows):
                     key = row["root"], row["path"]
                     weight[key] = weight.get(key, 0) + counts * (doubt or (1 if row["sure"] else .5)) / (20 + place)

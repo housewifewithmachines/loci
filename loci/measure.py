@@ -15,8 +15,8 @@ so that the name cannot help, and each says what it can show:
   the texts (chats and saved pages too) whose name holds a word of a question as a whole word, or their name would help
   them instead; a word in more than COMMON names singles out none and is left out of that. How well the model finds a
   text by what it is about, among the documents (a chat or a saved page is another kind on the screen, and takes no
-  place here; but the bar of what is shown, NEAR_BEST of the best fit, is set by the best piece of any kind, pictures,
-  chats and saved pages too, as on the screen). Not: texts too long to be read again within REREAD, or questions with too many other files named alike;
+  place here; but the bar of what is shown, NEAR_BEST of the best fit, is set by the best piece of the kinds and files
+  the question can return (visible files, kinds switched off left out), as on the screen). Not: texts too long to be read again within REREAD, or questions with too many other files named alike;
   those are left out and counted apart.
 - photos and documents, as seen: the same questions, both ways of searching together (Finder.ranked), on the screen as
   the browser arranges it (with several kinds only the few of each it shows: the rest is behind "All N"), without the kinds the owner switched off, after the texts above were read again. The search
@@ -77,7 +77,9 @@ RARE, LONG, LONGEST = 3, 6, 40  # a rare word stands in at most so many files, a
 CANDIDATES = 3000  # words tried as a rare word at most: on an archive where nothing is rare, the search would never end
 WORD = re.compile(r"[^\W\d_]{3,}")
 LETTERS = re.compile(r"[^\W\d_]+")
-TYPED = 200  # what the search box takes (query.parse): a longer name is no question anyone can ask
+# What the search box took (query.parse) until 17/12; it takes more now (query.LONGEST), but questions stay as they were,
+# so that the numbers of a measurement before and after can be compared.
+TYPED = 200
 # What the first screen holds of each kind when there are several, and in which order; as static/app.js kinds() shows it.
 ON_SCREEN = {"folders": 2, "photos": 12, "documents": 8}
 AFTER = ("chats", "web")
@@ -307,8 +309,8 @@ def _switched_off(application: Application) -> frozenset[str]:
 
 def _measurable(words: str, right: set, opened: set) -> bool:
     """Can this be asked at all: something left to type, and no right answer that opens with its own name (that would be
-    found by the name after all). What the search refuses (too long: query.parse) is skipped where it is refused."""
-    return bool(words.strip()) and not right & opened
+    found by the name after all), and not longer than TYPED. What the search refuses is skipped where it is refused."""
+    return bool(words.strip()) and len(words) <= TYPED and not right & opened
 
 
 def _seen(application: Application, places, left_out, sort: str, asked, is_right, *, without_names: bool, opened: frozenset = frozenset()) -> tuple[dict, int]:
@@ -350,7 +352,8 @@ def _seen(application: Application, places, left_out, sort: str, asked, is_right
 def _by_meaning(application: Application, places, left_out, sort: str, asked, is_right) -> tuple[dict, int]:
     """Only the model: Meaning.search, photos or texts, without the kinds the owner switched off (as seen does). For
     documents, only documents: a chat or a saved page is another kind on the screen, and would take places before the
-    right document. The bar of what is shown (NEAR_BEST) is still set by the best piece of any kind, as on the screen."""
+    right document. The bar of what is shown (NEAR_BEST) is set by the best piece of what this question can return:
+    visible photos and documents, not switched-off chats or saved pages."""
     meaning, where, share, seconds, heights, closed, skipped = application.meaning, [], [], [], [], 0, 0
     left_out = left_out | {"chats", "web"} if sort == "documents" else left_out
     meaning.search("warming up", Query(left_out=left_out), places, False)  # the first search loads the index: not a question's time
