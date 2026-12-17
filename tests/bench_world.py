@@ -151,7 +151,7 @@ NOISE_EN = ["Long meeting today, nothing decided.", "Groceries: milk, bread, che
             "Remember to put the bins out tomorrow.", "Call the council about the parking permit.", "The neighbours put up a new fence.",
             "Laundry is running, hang it up after.", "Appointment at three, do not forget.", "Made tea and read the paper.",
             "The train was twenty minutes late.", "Weekend list: tidy up, attic, bike tyre.", "Router password is on the back.",
-            "Send a birthday card to aunt Ellen.", "Haircut moved to Thursday.", "Cleared the attic, three boxes to the charity shop."]
+            "Send a birthday card to aunt Margot.", "Haircut moved to Thursday.", "Cleared the attic, three boxes to the charity shop."]
 
 # (folder, label, how many, the name in other words, the other language). The folder is a photo album with a day.
 SCENES = [
