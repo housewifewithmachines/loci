@@ -1,0 +1,5 @@
+# What goes into Loci for a Mac besides Loci, with its SHA-256. Without cryptography: its makers no longer build it for this kind of Mac.
+5b311f2a30a753001da0a43c004c54e11045fc94784a92cc2eb71c4b432d4ee7 https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.14.11%2B20261211-x86_64-apple-darwin-install_only_stripped.tar.gz
+ab3ff087826c49d07953d0219eb00663ce5b1a0ef0a6b757e1ac041b09387428 https://files.pythonhosted.org/packages/6a/9a/f1493d897f51947644c45516ba63a67e66a7b06692f930fe37c58346cfbd/numpy-2.5.5-cp314-cp314-macosx_10_15_x86_64.whl
+49c12af515073e9bf511e4ef736743bf70d531a643668722279314b937742ba4 https://files.pythonhosted.org/packages/84/a1/be060135d85187b25fa8b2573786c0e45c62ae27527fff5257675eb97f4a/pillow-13.0.0-cp314-cp314-macosx_10_15_x86_64.whl
+7f296a298074d76fb7c3d1ecb80d7097a96778bf0ad9c5c48a0170e56e2c6821 https://files.pythonhosted.org/packages/09/de/9e7eda3ee1c00228d72f7fc53a370d76eed51fe5fea25debc428ac684e35/pypdfium2-5.15.2-py3-none-macosx_13_0_x86_64.whl

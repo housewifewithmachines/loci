@@ -1,0 +1,26 @@
+# Loci has its own login; the proxy only brings HTTPS.
+files.example.net {
+	reverse_proxy 127.0.0.1:8340
+}
+
+# Or let the proxy do the login ("access" with a header in the configuration). Only a request that passed it carries the
+# proof; the same header from outside is replaced or removed. Share links work without a login: leave out the block
+# @shared to keep them behind it.
+#
+# files.example.net {
+# 	@shared path /s/* /favicon.svg /static/share.js /static/share.css /static/tokens.css
+# 	handle @shared {
+# 		reverse_proxy 127.0.0.1:8340 {
+# 			header_up -X-Proxy-Proof
+# 		}
+# 	}
+# 	handle {
+# 		basicauth {
+# 			owner {$LOCI_PASSWORD_HASH}
+# 		}
+# 		reverse_proxy 127.0.0.1:8340 {
+# 			header_up X-Proxy-Proof {$LOCI_PROOF}
+# 			header_up -Authorization
+# 		}
+# 	}
+# }

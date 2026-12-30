@@ -1,0 +1,4 @@
+#!/bin/sh
+# What a double click on Loci starts: open it, and the first time answer a few questions.
+HERE=$(cd "$(dirname "$0")/../Resources" && pwd)
+PYTHONPATH="$HERE/app:$HERE/site" PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 exec "$HERE/python/bin/python3" -P -m loci open

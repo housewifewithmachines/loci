@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Loci</string>
+  <key>CFBundleDisplayName</key><string>Loci</string>
+  <key>CFBundleIdentifier</key><string>org.loci.Loci</string>
+  <key>CFBundleVersion</key><string>@NUMBER@</string>
+  <key>CFBundleShortVersionString</key><string>@NUMBER@</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleExecutable</key><string>Loci</string>
+  <key>CFBundleIconFile</key><string>loci</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSDocumentsFolderUsageDescription</key><string>Loci shows the folders you choose, and finds things in them.</string>
+  <key>NSDownloadsFolderUsageDescription</key><string>Loci shows the folders you choose, and finds things in them.</string>
+  <key>NSDesktopFolderUsageDescription</key><string>Loci shows the folders you choose, and finds things in them.</string>
+</dict>
+</plist>

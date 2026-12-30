@@ -1,0 +1,12 @@
+# The one way to the log of agents. Systemd opens it, so only the user of Loci can knock, while the witness behind it is
+# another user that Loci cannot become.
+[Unit]
+Description=Loci: the way to the log of agents
+
+[Socket]
+ListenStream=/run/loci-witness.sock
+SocketUser=loci
+SocketMode=0600
+
+[Install]
+WantedBy=sockets.target

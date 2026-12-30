@@ -1,0 +1,10 @@
+[Unit]
+Description=Loci: the way to the model for search by meaning
+
+[Socket]
+ListenStream=/run/loci-model.sock
+SocketUser=loci
+SocketMode=0600
+
+[Install]
+WantedBy=sockets.target

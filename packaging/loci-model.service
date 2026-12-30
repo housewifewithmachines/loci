@@ -1,0 +1,38 @@
+# A model service for search by meaning (docs/MODELS.md), as a user that exists only while it runs: no network, and no
+# sight of your files. Put torch and sentence-transformers in a folder of their own, and name it in PYTHONPATH.
+[Unit]
+Description=Loci: the model for search by meaning
+Requires=loci-model.socket
+After=loci-model.socket
+
+[Service]
+Type=simple
+DynamicUser=true
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/opt/loci-model/site-packages HF_HUB_OFFLINE=1 HOME=/tmp
+ExecStart=/usr/bin/python3 -P /opt/loci/current/loci/model_service.py --model /opt/loci-model/model --threads 4
+Restart=on-failure
+RestartSec=10
+Nice=10
+CPUWeight=20
+
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+PrivateNetwork=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=true
+LockPersonality=true
+SystemCallArchitectures=native
+InaccessiblePaths=-/srv
+MemoryMax=8G
+MemorySwapMax=0
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

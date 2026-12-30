@@ -1,0 +1,4 @@
+#!/bin/sh
+# Your files, and what Loci remembers of them in your home folder, stay. How to remove that too is in /usr/share/doc/loci/README.md.
+set -e
+case "$1" in remove|purge) command -v update-desktop-database >/dev/null && update-desktop-database -q || true ;; esac

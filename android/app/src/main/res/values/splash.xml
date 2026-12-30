@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The first thing Android draws, before the app runs: the background of the theme last seen, and nothing on it. The colours are
+     canvas of each theme in loci/static/tokens.css; tests/test_android.py compares them. -->
+<resources>
+    <style name="Splash" parent="Loci">
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+    <style name="Splash_saffron_light" parent="Splash">
+        <item name="android:windowSplashScreenBackground">#F3F4EF</item>
+        <item name="android:colorBackground">#F3F4EF</item>
+    </style>
+    <style name="Splash_saffron_dark" parent="Splash">
+        <item name="android:windowSplashScreenBackground">#111915</item>
+        <item name="android:colorBackground">#111915</item>
+    </style>
+    <style name="Splash_coral_light" parent="Splash">
+        <item name="android:windowSplashScreenBackground">#F6F1ED</item>
+        <item name="android:colorBackground">#F6F1ED</item>
+    </style>
+    <style name="Splash_coral_dark" parent="Splash">
+        <item name="android:windowSplashScreenBackground">#1A1311</item>
+        <item name="android:colorBackground">#1A1311</item>
+    </style>
+    <style name="Splash_sage_light" parent="Splash">
+        <item name="android:windowSplashScreenBackground">#F2F4EC</item>
+        <item name="android:colorBackground">#F2F4EC</item>
+    </style>
+    <style name="Splash_sage_dark" parent="Splash">
+        <item name="android:windowSplashScreenBackground">#141912</item>
+        <item name="android:colorBackground">#141912</item>
+    </style>
+    <style name="Splash_blue_light" parent="Splash">
+        <item name="android:windowSplashScreenBackground">#EEF3F7</item>
+        <item name="android:colorBackground">#EEF3F7</item>
+    </style>
+    <style name="Splash_blue_dark" parent="Splash">
+        <item name="android:windowSplashScreenBackground">#11181F</item>
+        <item name="android:colorBackground">#11181F</item>
+    </style>
+    <style name="Splash_lavender_light" parent="Splash">
+        <item name="android:windowSplashScreenBackground">#F5F1F7</item>
+        <item name="android:colorBackground">#F5F1F7</item>
+    </style>
+    <style name="Splash_lavender_dark" parent="Splash">
+        <item name="android:windowSplashScreenBackground">#18141D</item>
+        <item name="android:colorBackground">#18141D</item>
+    </style>
+    <style name="Splash_graphite_light" parent="Splash">
+        <item name="android:windowSplashScreenBackground">#F2F3F4</item>
+        <item name="android:colorBackground">#F2F3F4</item>
+    </style>
+    <style name="Splash_graphite_dark" parent="Splash">
+        <item name="android:windowSplashScreenBackground">#151719</item>
+        <item name="android:colorBackground">#151719</item>
+    </style>
+    <style name="Splash_signature_light" parent="Splash">
+        <item name="android:windowSplashScreenBackground">#F8EFE6</item>
+        <item name="android:colorBackground">#F8EFE6</item>
+    </style>
+    <style name="Splash_signature_dark" parent="Splash">
+        <item name="android:windowSplashScreenBackground">#120D0B</item>
+        <item name="android:colorBackground">#120D0B</item>
+    </style>
+</resources>

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite3
+.env
+.venv/
+build/
+dist/
+.coverage
+htmlcov/
+tests/artifacts/
+config.local.json

@@ -1,0 +1,373 @@
+#!/usr/bin/python3 -I
+"""Loci in a window of its own, on a Linux desktop: an icon in the app menu instead of a tab among the others.
+
+    loci-window              the window, at the address from the settings; the first time it asks for one
+    loci-window <address>    the same, at this address
+    loci-window --check      says whether everything it needs is here, and opens nothing
+
+It shows one Loci and nothing else: every other address opens in the ordinary browser. The settings are one small JSON file,
+/etc/loci/window.json for everyone or ~/.config/loci/window.json for one person: {"address": "https://...", "hint": "..."}.
+`hint` is a line to show when Loci does not answer, for what usually helps in this place.
+
+Of what you look at, nothing is kept on disk: the web view has no store and no cache of its own. Only the proof that you are logged
+in is, in ~/.local/state/loci/window.json, readable by you alone, so that you do not have to log in every time.
+"""
+import hmac
+import json
+import os
+from pathlib import Path
+import secrets
+import sys
+import urllib.request
+from urllib.parse import urlsplit
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+gi.require_version("Soup", "3.0")
+gi.require_version("WebKit2", "4.1")
+from gi.repository import Gdk, Gio, GLib, Gtk, Soup, WebKit2  # noqa: E402
+
+COOKIES = {"https": "__Host-loci", "http": "loci-here"}  # http is only this machine itself
+PERSONAL = Path(GLib.get_user_config_dir()) / "loci" / "window.json"
+STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") / "loci" / "window.json"
+# The Dutch interface translation of the window's own words (the rest of the interface comes from the server).
+DUTCH = {
+    "Where does your Loci live?": "Waar woont jouw Loci?",
+    "The address you also use in the browser.": "Het adres dat je ook in de browser gebruikt.",
+    "Open": "Openen",
+    "This is not a web address.": "Dit is geen webadres.",
+    "Loci does not answer yet": "Loci geeft nog geen antwoord",
+    "Your files are safe. This window keeps trying by itself.": "Je bestanden zijn veilig. Dit venster blijft het vanzelf proberen.",
+    "The connection is not safe": "De verbinding is niet veilig",
+    "The certificate of this address is not right, so nothing was loaded.": "Het certificaat van dit adres klopt niet, dus er is niets geladen.",
+    "Another address": "Een ander adres",
+    "Where do you want it?": "Waar wil je het neerzetten?",
+    "Save": "Neerzetten",
+    "Cancel": "Toch niet",
+    "That did not work": "Dat lukte niet",
+    "The file was not saved. The original is where it was.": "Het bestand is niet neergezet. Het origineel is gewoon waar het was.",
+}
+CSS = b"""
+.waiting { background: #173b33; }
+.waiting .line { color: #f7f1e3; font-family: "Noto Serif", Charter, serif; font-size: 26px; font-weight: 600; }
+.waiting .small { color: #b9cbc3; font-size: 15px; }
+.waiting .problem { color: #f2b8a6; font-size: 14px; }
+.waiting entry { border-radius: 12px; font-size: 16px; min-height: 44px; min-width: 380px; padding: 0 14px; }
+.waiting button { background: #eebb62; border: none; border-radius: 12px; box-shadow: none; color: #1d2b22; font-size: 15px;
+  font-weight: 700; min-height: 44px; padding: 0 24px; text-shadow: none; }
+.waiting button:hover { background: #f6cd83; }
+.waiting button.quiet { background: transparent; color: #b9cbc3; font-weight: 400; }
+"""
+
+
+def t(text):
+    return DUTCH.get(text, text) if GLib.get_language_names()[0].startswith("nl") else text
+
+
+def genuine(address, given=""):
+    """On this computer over http anyone can listen on a port that is free. There it is Loci only if it knows the key in the
+    configuration, which only this person can read; at the first start, the key that the start gave this window. Over https the
+    certificate says who it is."""
+    if urlsplit(address).scheme == "https":
+        return True
+    home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    key = given or str(read(Path(os.environ.get("LOCI_CONFIG") or home / "loci" / "config.json")).get("start_key") or "")
+    if not key:
+        return False
+    asked = secrets.token_hex(16)
+    try:
+        with urllib.request.urlopen(f"{address}/health?ask={asked}", timeout=2) as answer:
+            said = json.load(answer)
+    except (OSError, ValueError):
+        return False
+    return isinstance(said, dict) and hmac.compare_digest(str(said.get("proof", "")), hmac.new(key.encode(), asked.encode(), "sha256").hexdigest())
+
+
+def read(path):
+    try:
+        found = json.loads(path.read_text("utf-8"))
+        return found if isinstance(found, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write(path, value):
+    """Readable by this person only, and never half written."""
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    new = path.with_suffix(".new")
+    new.unlink(missing_ok=True)
+    with os.fdopen(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as handle:
+        json.dump(value, handle)
+    new.replace(path)
+
+
+def origin(address):
+    """Scheme, host and port of an address, or '' when it is not one. Without a scheme it is https."""
+    address = address.strip()
+    try:
+        parts = urlsplit(address if "://" in address else f"https://{address}")
+        if parts.scheme not in {"https", "http"} or not parts.hostname or parts.username or parts.password:
+            return ""
+        if parts.scheme == "http" and parts.hostname not in {"localhost", "127.0.0.1", "::1"}:
+            return ""  # a password does not go over a line anyone can read
+        host = f"[{parts.hostname}]" if ":" in parts.hostname else parts.hostname
+        usual = {"https": 443, "http": 80}[parts.scheme]
+        return f"{parts.scheme}://{host}" + (f":{parts.port}" if parts.port and parts.port != usual else "")
+    except ValueError:
+        return ""
+
+
+class Window(Gtk.ApplicationWindow):
+    def __init__(self, app, address, hint, first=""):
+        super().__init__(application=app, title="Loci", default_width=1360, default_height=900)
+        self.address, self.hint, self.first, self.retry = address, hint, first, 0
+        css = Gtk.CssProvider()
+        css.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=200)
+        self.stack.add_named(self._waiting(), "waiting")
+        context = WebKit2.WebContext.new_with_website_data_manager(WebKit2.WebsiteDataManager.new_ephemeral())
+        context.connect("download-started", self._download)
+        self.cookies = context.get_cookie_manager()
+        self.view = WebKit2.WebView.new_with_context(context)
+        wish = self.view.get_settings()
+        wish.set_enable_developer_extras(False)
+        wish.set_enable_back_forward_navigation_gestures(True)
+        wish.set_javascript_can_access_clipboard(True)
+        self.view.connect("decide-policy", self._decide)
+        self.view.connect("create", lambda _view, action: self._outside(action.get_request().get_uri()))
+        self.view.connect("context-menu", self._menu)
+        self.view.connect("load-changed", self._loaded)
+        self.view.connect("load-failed", self._failed)
+        self.view.connect("load-failed-with-tls-errors", self._unsafe)
+        self.view.connect("web-process-terminated", lambda *_: self.look())
+        self.view.connect("notify::title", lambda view, _: self.set_title(view.get_title() or "Loci"))
+        self.stack.add_named(self.view, "loci")
+        self.add(self.stack)
+        self.connect("key-press-event", self._key)
+        self.show_all()
+        self._say("", "")
+        self.other.hide()
+        if address:
+            self._log_in_again()
+        else:
+            self._ask()
+
+    # ---- before Loci is there ------------------------------------------------------------------------------------
+
+    def _waiting(self):
+        around = Gtk.EventBox()
+        around.get_style_context().add_class("waiting")
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER)
+        self.line, self.small, self.problem = (Gtk.Label(justify=Gtk.Justification.CENTER) for _ in range(3))
+        self.entry, self.go, self.other = Gtk.Entry(), Gtk.Button(label=t("Open")), Gtk.Button(label=t("Another address"))
+        for widget, name in ((self.line, "line"), (self.small, "small"), (self.problem, "problem"), (self.other, "quiet")):
+            widget.get_style_context().add_class(name)
+        self.entry.set_placeholder_text("https://loci.example")
+        self.entry.connect("activate", self._chosen)
+        self.go.connect("clicked", self._chosen)
+        self.other.connect("clicked", lambda *_: self._ask())
+        icon = Gtk.Image.new_from_icon_name("loci", Gtk.IconSize.DIALOG)
+        icon.set_pixel_size(96)
+        for widget in (icon, self.line, self.small, self.entry, self.problem, self.go, self.other):
+            if isinstance(widget, Gtk.Button):
+                widget.set_halign(Gtk.Align.CENTER)
+            box.pack_start(widget, False, False, 2)
+        around.add(box)
+        return around
+
+    def _say(self, line, small, asking=False):
+        self.line.set_text(line)
+        self.small.set_text(small)
+        self.problem.set_text("")
+        for widget in (self.entry, self.problem, self.go):
+            widget.set_visible(asking)
+        self.other.set_visible(not asking)
+        self.stack.set_visible_child_name("waiting")
+
+    def _ask(self):
+        self._stop()
+        self._say(t("Where does your Loci live?"), t("The address you also use in the browser."), asking=True)
+        self.entry.set_text(self.address)
+        self.entry.grab_focus()
+
+    def _chosen(self, *_):
+        address = origin(self.entry.get_text())
+        if not address:
+            self.problem.set_text(t("This is not a web address."))
+            return
+        if address != self.address:
+            self.first = ""  # an invitation or a key belongs to the address it came with, not to one typed later
+        self.address = address
+        write(PERSONAL, {**read(PERSONAL), "address": address})
+        self._log_in_again()
+
+    def _stop(self):
+        if self.retry:
+            GLib.source_remove(self.retry)
+            self.retry = 0
+
+    def look(self, *_):
+        self.retry = 0
+        if not genuine(self.address, self.first.removeprefix("#key=") if self.first.startswith("#key=") else ""):  # someone else on this computer may listen there; it gets neither the login nor the password
+            self._say(t("Loci does not answer yet"), "\n".join(filter(None, (t("Your files are safe. This window keeps trying by itself."), self.hint))))
+            self.retry = GLib.timeout_add_seconds(3, self.look)
+            return False
+        self.view.load_uri(f"{self.address}/{self.first}")
+        self.first = ""
+        return False
+
+    # ---- staying logged in ---------------------------------------------------------------------------------------
+
+    def _name(self):
+        return COOKIES[self.address.partition(":")[0]]
+
+    def _log_in_again(self):
+        """Puts the kept proof back into the web view, and only for the address it came from."""
+        kept = read(STATE)
+        if kept.get("address") == self.address and isinstance(kept.get("value"), str):
+            cookie = Soup.Cookie.new(self._name(), kept["value"], urlsplit(self.address).hostname, "/", 30 * 24 * 3600)
+            cookie.set_secure(self.address.startswith("https:"))
+            cookie.set_http_only(True)
+            cookie.set_same_site_policy(Soup.SameSitePolicy.STRICT)
+            self.cookies.add_cookie(cookie, None, lambda *_: self.look())
+        else:
+            self.look()
+        self.cookies.connect("changed", lambda *_: self._keep())
+
+    def _keep(self):
+        def found(manager, result):
+            try:
+                value = next((cookie.get_value() for cookie in manager.get_cookies_finish(result) if cookie.get_name() == self._name()), "")
+            except GLib.Error:
+                return
+            if value:
+                write(STATE, {"address": self.address, "value": value})
+            else:
+                STATE.unlink(missing_ok=True)  # logged out
+        self.cookies.get_cookies(f"{self.address}/", None, found)
+
+    # ---- the web view --------------------------------------------------------------------------------------------
+
+    def _loaded(self, view, event):
+        if event == WebKit2.LoadEvent.COMMITTED and origin(view.get_uri() or "") == self.address:
+            self.stack.set_visible_child_name("loci")
+            view.grab_focus()
+
+    def _away(self):
+        """Nothing of Loci stays alive behind the waiting screen: a page that is still loaded would go on asking that port."""
+        self.view.load_uri("about:blank")
+        self._say(t("Loci does not answer yet"), "\n".join(filter(None, (t("Your files are safe. This window keeps trying by itself."), self.hint))))
+        self._stop()
+        self.retry = GLib.timeout_add_seconds(3, self.look)
+
+    def _failed(self, _view, _event, address, error):
+        if error.matches(WebKit2.policy_error_quark(), WebKit2.PolicyError.FRAME_LOAD_INTERRUPTED_BY_POLICY_CHANGE) or \
+                error.matches(WebKit2.network_error_quark(), WebKit2.NetworkError.CANCELLED):
+            return True
+        if origin(address) == self.address:
+            self._away()
+        return True
+
+    def _unsafe(self, *_):
+        self._stop()
+        self._say(t("The connection is not safe"), t("The certificate of this address is not right, so nothing was loaded."))
+        return True
+
+    def _outside(self, address):
+        if address and urlsplit(address).scheme in {"https", "http", "mailto"}:
+            try:
+                Gtk.show_uri_on_window(self, address, Gdk.CURRENT_TIME)
+            except GLib.Error:
+                pass
+
+    def _decide(self, _view, decision, kind):
+        if kind == WebKit2.PolicyDecisionType.RESPONSE:
+            if decision.is_mime_type_supported():
+                return False
+            decision.download()
+            return True
+        action = decision.get_navigation_action()
+        address = action.get_request().get_uri()
+        if kind == WebKit2.PolicyDecisionType.NAVIGATION_ACTION and (origin(address) == self.address or address.startswith(("blob:" + self.address, "about:"))):
+            if origin(address) == self.address and not genuine(self.address):
+                # Every page of its own address is checked again: after a restart someone else may hold the port.
+                decision.ignore()
+                self._away()
+                return True
+            return False
+        decision.ignore()
+        if action.is_user_gesture():
+            self._outside(address)
+        return True
+
+    @staticmethod
+    def _menu(_view, _menu, _event, hit):
+        """Loci has its own menu. Only where someone writes, the one for cut, paste and spelling is wanted."""
+        return not hit.context_is_editable()
+
+    def _download(self, _context, download):
+        download.connect("decide-destination", self._where)
+        download.connect("failed", self._not_saved)
+
+    def _where(self, download, name):
+        dialog = Gtk.FileChooserNative.new(t("Where do you want it?"), self, Gtk.FileChooserAction.SAVE, t("Save"), t("Cancel"))
+        dialog.set_do_overwrite_confirmation(True)
+        dialog.set_current_folder(GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD) or str(Path.home()))
+        dialog.set_current_name((name or "Loci").replace("/", "_"))
+        chosen = dialog.get_uri() if dialog.run() == Gtk.ResponseType.ACCEPT else None
+        dialog.destroy()
+        if chosen:
+            download.set_allow_overwrite(True)
+            download.set_destination(chosen)
+        else:
+            download.cancel()
+        return True
+
+    def _not_saved(self, _download, error):
+        if error.matches(WebKit2.download_error_quark(), WebKit2.DownloadError.CANCELLED_BY_USER):
+            return
+        box = Gtk.MessageDialog(transient_for=self, modal=True, buttons=Gtk.ButtonsType.OK, text=t("That did not work"),
+                                secondary_text=t("The file was not saved. The original is where it was."))
+        box.connect("response", lambda dialog, _answer: dialog.destroy())
+        box.show()
+
+    def _key(self, _window, event):
+        ctrl = event.state & Gdk.ModifierType.CONTROL_MASK
+        if ctrl and event.keyval in (Gdk.KEY_w, Gdk.KEY_q):
+            self.close()
+        elif event.keyval == Gdk.KEY_F11:
+            (self.unfullscreen if self.get_window().get_state() & Gdk.WindowState.FULLSCREEN else self.fullscreen)()
+        elif event.keyval == Gdk.KEY_F5 or (ctrl and event.keyval == Gdk.KEY_r):
+            self.look()
+        elif ctrl and event.keyval in (Gdk.KEY_plus, Gdk.KEY_equal, Gdk.KEY_minus, Gdk.KEY_0):
+            level = self.view.get_zoom_level()
+            self.view.set_zoom_level(1 if event.keyval == Gdk.KEY_0 else min(3, level + .1) if event.keyval != Gdk.KEY_minus else max(.5, level - .1))
+        else:
+            return False
+        return True
+
+
+def main():
+    GLib.set_prgname("loci-window")  # the same as the name of the desktop file: so the icon and the window belong together
+    settings = {**read(Path("/etc/loci/window.json")), **read(PERSONAL)}
+    told = os.environ.pop("LOCI_ADDRESS", "")  # from `loci open`: it may hold a key, and a command line is there for all to read
+    given = sys.argv[1] if len(sys.argv) > 1 else told or str(settings.get("address", ""))
+    if given == "--check":
+        print(f"ready: {origin(str(settings.get('address', ''))) or 'asks for an address'}")  # what it needs was loaded above
+        return 0
+    address = origin(given)
+    if (len(sys.argv) > 1 or told) and not address:
+        print(t("This is not a web address."), file=sys.stderr)
+        return 2
+    Gtk.Window.set_default_icon_name("loci")
+    app = Gtk.Application(application_id="org.loci.Window", flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+    first = f"#{urlsplit(given).fragment}" if urlsplit(given).fragment else ""  # an invitation, or the key of the first start
+    app.connect("activate", lambda app: (app.get_active_window() or Window(app, address, str(settings.get("hint", "")), first)).present())
+    return app.run([sys.argv[0]])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

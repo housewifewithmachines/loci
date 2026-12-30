@@ -1,0 +1,12 @@
+# The address of Loci, held by systemd for as long as this person is logged in: also while Loci itself restarts, nobody
+# else on this computer can take it. The port is the one of this installation, in loci.socket.d/port.conf (written by `loci open`).
+[Unit]
+Description=Loci, the address of your files
+ConditionPathExists=%E/loci/config.json
+
+[Socket]
+Service=loci.service
+NoDelay=true
+
+[Install]
+WantedBy=sockets.target

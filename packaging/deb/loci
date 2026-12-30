@@ -1,0 +1,4 @@
+#!/bin/sh
+# Loci. Without anything behind it: open it, and the first time answer a few questions. The rest: loci --help
+[ $# -gt 0 ] || set -- open
+PYTHONPATH=/usr/lib/loci PYTHONDONTWRITEBYTECODE=1 exec /usr/bin/python3 -P -m loci "$@"
